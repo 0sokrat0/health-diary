@@ -56,7 +56,7 @@ fun BarChart(
     value: (Day) -> Float,
 ) = Section(title) {
     if (week.isEmpty()) {
-        DropAnimation(Modifier.size(96.dp).align(Alignment.CenterHorizontally))
+        LottieIcon(R.raw.emoji_drop, Modifier.size(96.dp).align(Alignment.CenterHorizontally))
         Text("Пока нет записей: внесите данные на вкладке «Сегодня».", color = MaterialTheme.colorScheme.onSurfaceVariant)
         return@Section
     }

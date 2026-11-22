@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "HealthDiary"
-include(":app", ":core:data", ":core:ui", ":feature:today", ":feature:stats", ":feature:profile")
+include(":app", ":core:data", ":core:ui", ":feature:today", ":feature:stats")

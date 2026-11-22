@@ -3,27 +3,21 @@ package com.example.healthdiary.feature.today
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.healthdiary.core.data.DEFAULT_WEIGHT_KG
 import com.example.healthdiary.core.data.Day
 import com.example.healthdiary.core.data.HealthRepository
-import com.example.healthdiary.core.data.streak
 import com.example.healthdiary.core.data.todayOrEmpty
-import com.example.healthdiary.core.data.waterGoal
 import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-data class TodayState(val day: Day, val goalMl: Int, val streak: Int)
 
 class TodayViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
 
-    val state = combine(repository.days, repository.weightKg) { days, weight ->
-        val goal = waterGoal(weight)
-        TodayState(days.todayOrEmpty(), goal, streak(days, LocalDate.now(), goal))
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, TodayState(Day(LocalDate.now().toString()), waterGoal(DEFAULT_WEIGHT_KG), 0))
+    /** Запись за сегодня; пока база не ответила, пустая. */
+    val today = repository.days.map { it.todayOrEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Day(LocalDate.now().toString()))
 
     fun addWater(ml: Int) = change { it.copy(waterMl = it.waterMl + ml) }
     fun resetWater() = change { it.copy(waterMl = 0) }

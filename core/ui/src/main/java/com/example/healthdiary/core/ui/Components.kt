@@ -1,5 +1,6 @@
 package com.example.healthdiary.core.ui
 
+import androidx.annotation.RawRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -19,11 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -44,11 +44,11 @@ fun Section(title: String, modifier: Modifier = Modifier, content: @Composable C
     }
 }
 
-/** Капля воды: Lottie-анимация из res/raw. */
+/** Анимированная иконка из набора Noto Animated Emoji (res/raw); playing = false оставляет первый кадр. */
 @Composable
-fun DropAnimation(modifier: Modifier = Modifier) {
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.water_drop))
-    LottieAnimation(composition, modifier, iterations = LottieConstants.IterateForever)
+fun LottieIcon(@RawRes res: Int, modifier: Modifier = Modifier, playing: Boolean = true, iterations: Int = LottieConstants.IterateForever) {
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(res))
+    LottieAnimation(composition, modifier, isPlaying = playing, iterations = iterations)
 }
 
 /** Кольцо прогресса, как в «Здоровье» на iOS: дуга плавно дорастает до нового значения, внутри любое содержимое. */
@@ -68,22 +68,11 @@ fun ProgressRing(progress: Float, color: Color, modifier: Modifier = Modifier, c
     }
 }
 
-/** Рожица настроения от 1 до 5: рот меняет изгиб, выбранная рожица чуть растёт. */
+private val MOOD_RES = listOf(R.raw.mood_1, R.raw.mood_2, R.raw.mood_3, R.raw.mood_4, R.raw.mood_5)
+
+/** Настроение от 1 до 5: выбранная эмодзи оживает, остальные замирают и бледнеют. */
 @Composable
 fun MoodFace(level: Int, selected: Boolean, modifier: Modifier = Modifier) {
-    val scale by animateFloatAsState(if (selected) 1.2f else 1f, label = "face")
-    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    Canvas(modifier.size(40.dp).scale(scale)) {
-        val r = size.minDimension / 2
-        drawCircle(color, r - 1.dp.toPx(), style = Stroke(2.dp.toPx()))
-        val eye = r * 0.12f
-        drawCircle(color, eye, Offset(center.x - r * 0.35f, center.y - r * 0.2f))
-        drawCircle(color, eye, Offset(center.x + r * 0.35f, center.y - r * 0.2f))
-        val bend = (level - 3) * r * 0.22f // больше нуля улыбка, меньше нуля грусть
-        val mouth = Path().apply {
-            moveTo(center.x - r * 0.4f, center.y + r * 0.35f)
-            quadraticTo(center.x, center.y + r * 0.35f + bend * 2, center.x + r * 0.4f, center.y + r * 0.35f)
-        }
-        drawPath(mouth, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-    }
+    val alpha by animateFloatAsState(if (selected) 1f else 0.7f, label = "face")
+    LottieIcon(MOOD_RES[level - 1], modifier.size(44.dp).alpha(alpha), playing = selected)
 }

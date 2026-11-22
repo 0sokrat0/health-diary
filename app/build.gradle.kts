@@ -26,7 +26,6 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:today"))
     implementation(project(":feature:stats"))
-    implementation(project(":feature:profile"))
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")

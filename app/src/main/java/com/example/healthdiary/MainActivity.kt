@@ -16,9 +16,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,11 +43,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.healthdiary.core.data.HealthRepository
-import com.example.healthdiary.core.ui.DropAnimation
+import com.example.healthdiary.core.ui.LottieIcon
 import com.example.healthdiary.core.ui.HealthTheme
 import com.example.healthdiary.core.ui.MoodFace
-import com.example.healthdiary.core.ui.ProgressRing
-import com.example.healthdiary.feature.profile.ProfileScreen
+import com.example.healthdiary.core.ui.R
 import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
 import kotlinx.coroutines.launch
@@ -69,9 +67,8 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val title: String, val icon: ImageVector) {
-    Today("Сегодня", Icons.Filled.Home),
-    Stats("Статистика", Icons.AutoMirrored.Filled.List),
-    Profile("Профиль", Icons.Filled.Person),
+    Today("Сегодня", Icons.Filled.WaterDrop),
+    Stats("Статистика", Icons.Filled.BarChart),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +89,6 @@ fun HealthApp() {
             when (current) {
                 Tab.Today -> TodayScreen()
                 Tab.Stats -> StatsScreen()
-                Tab.Profile -> ProfileScreen()
             }
         }
     }
@@ -102,13 +98,13 @@ private class OnboardingPage(val title: String, val text: String, val visual: @C
 
 private val ONBOARDING = listOf(
     OnboardingPage("Пейте воду", "Одно касание добавляет стакан, кольцо показывает, сколько осталось до вашей нормы.") {
-        DropAnimation(Modifier.size(200.dp))
+        LottieIcon(R.raw.emoji_drop, Modifier.size(200.dp))
     },
     OnboardingPage("Высыпайтесь", "Отмечайте сон ползунком, приложение оценит его и подскажет, когда лечь пораньше.") {
-        ProgressRing(0.8f, MaterialTheme.colorScheme.tertiary, Modifier.size(160.dp)) { Text("7,5 ч", style = MaterialTheme.typography.headlineMedium) }
+        LottieIcon(R.raw.emoji_sleep, Modifier.size(200.dp))
     },
     OnboardingPage("Следите за самочувствием", "Оценка от 1 до 5 за пару секунд, а на вкладке «Статистика» видно, как день связан со сном и водой.") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (1..5).forEach { MoodFace(it, selected = it == 4) } }
+        MoodFace(5, selected = true, Modifier.size(200.dp))
     },
 )
 
