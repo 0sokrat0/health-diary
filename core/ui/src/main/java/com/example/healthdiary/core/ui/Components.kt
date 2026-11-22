@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.RenderMode
 import com.airbnb.lottie.compose.rememberLottieComposition
 
 /** Карточка с заголовком: один вид для всех блоков приложения. */
@@ -48,7 +49,7 @@ fun Section(title: String, modifier: Modifier = Modifier, content: @Composable C
 @Composable
 fun LottieIcon(@RawRes res: Int, modifier: Modifier = Modifier, playing: Boolean = true, iterations: Int = LottieConstants.IterateForever) {
     val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(res))
-    LottieAnimation(composition, modifier, isPlaying = playing, iterations = iterations)
+    LottieAnimation(composition, modifier, isPlaying = playing, iterations = iterations, renderMode = RenderMode.HARDWARE)
 }
 
 /** Кольцо прогресса, как в «Здоровье» на iOS: дуга плавно дорастает до нового значения, внутри любое содержимое. */

@@ -78,22 +78,47 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     }
 }
 
-private fun greeting(hour: Int) = when {
-    hour < 6 -> "Доброй ночи"
-    hour < 12 -> "Доброе утро"
-    hour < 18 -> "Добрый день"
-    else -> "Добрый вечер"
+/** Время суток: от него зависят приветствие, картинка шапки, анимированная эмодзи и фразы. */
+private enum class DayPart(val greeting: String, val banner: Int, val emoji: Int, val phrases: List<String>) {
+    NIGHT(
+        "Доброй ночи", R.drawable.banner_night, R.raw.emoji_moon,
+        listOf("Сон важнее всего: телефон лучше отложить.", "Ночью организм восстанавливается, дайте ему поспать.", "Стакан воды и в постель, остальное подождёт."),
+    ),
+    MORNING(
+        "Доброе утро", R.drawable.banner_morning, R.raw.emoji_sunrise,
+        listOf("Начните день со стакана воды.", "Оцените, как вы выспались, ползунок ниже.", "Утренняя прогулка поможет проснуться."),
+    ),
+    DAY(
+        "Добрый день", R.drawable.banner_day, R.raw.emoji_sun,
+        listOf("Пейте воду по глотку, не откладывая на вечер.", "Встаньте и пройдитесь: шагомер уже считает.", "Кофе лучше запивать стаканом воды."),
+    ),
+    EVENING(
+        "Добрый вечер", R.drawable.banner_evening, R.raw.emoji_sunset,
+        listOf("Подведите итоги дня: вода, шаги, самочувствие.", "Не пейте много воды перед сном, но норму закройте.", "Вечерний свет и без экранов готовят ко сну."),
+    ),
 }
 
-/** Шапка: картинка загружается Coil, поверх приветствие, дата и анимированная капля. */
+private fun dayPart(hour: Int) = when {
+    hour < 6 -> DayPart.NIGHT
+    hour < 12 -> DayPart.MORNING
+    hour < 18 -> DayPart.DAY
+    else -> DayPart.EVENING
+}
+
+/** Шапка: картинка и эмодзи зависят от времени суток, фраза меняется от дня к дню. */
 @Composable
-private fun Hero() = Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp))) {
-    AsyncImage(R.drawable.banner, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-    Column(Modifier.align(Alignment.CenterStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(greeting(LocalTime.now().hour), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
-        Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("ru"))).replaceFirstChar { it.uppercase() }, color = Color.White)
+private fun Hero() {
+    val part = dayPart(LocalTime.now().hour)
+    val phrase = part.phrases[LocalDate.now().dayOfYear % part.phrases.size]
+    Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(24.dp))) {
+        AsyncImage(part.banner, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+        Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 120.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(part.greeting, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("ru"))).replaceFirstChar { it.uppercase() }, color = Color.White)
+            Text(phrase, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+        }
+        LottieIcon(part.emoji, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(100.dp))
     }
-    LottieIcon(R.raw.emoji_drop, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(110.dp))
 }
 
 @Composable
