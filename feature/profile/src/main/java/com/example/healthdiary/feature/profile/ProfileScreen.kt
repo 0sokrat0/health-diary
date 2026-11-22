@@ -53,12 +53,7 @@ fun ProfileScreen(modifier: Modifier = Modifier, model: ProfileViewModel = viewM
             Section("Ваша норма") {
                 Text("$goal мл воды в день", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Это примерно ${goal / GLASS_ML} стаканов по $GLASS_ML мл.")
-                Text("Норма считается как $ML_PER_KG мл на килограмм веса. Сон: 7–9 часов.")
-            }
-        }
-        item {
-            Section("О приложении") {
-                Text("Дневник хранит записи только на этом телефоне. Данные за неделю видны на вкладке «Статистика».")
+                Text("Норма считается как $ML_PER_KG мл на килограмм веса. Сон: 7–9 часов. Записи хранятся только на этом телефоне.")
             }
         }
     }

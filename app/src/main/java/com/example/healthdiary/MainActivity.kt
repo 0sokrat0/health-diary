@@ -1,11 +1,11 @@
 package com.example.healthdiary
 
-import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,8 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.core.data.HealthRepository
 import com.example.healthdiary.core.ui.DropAnimation
 import com.example.healthdiary.core.ui.HealthTheme
@@ -54,22 +53,15 @@ import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
 import kotlinx.coroutines.launch
 
-/** Состояние самого приложения: показано ли приветствие. */
-class AppViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository = HealthRepository.get(app)
-    val onboarded = repository.onboarded
-    fun finishOnboarding() = repository.finishOnboarding()
-}
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             HealthTheme {
-                val model: AppViewModel = viewModel()
-                val onboarded by model.onboarded.collectAsState()
+                val repository = remember { HealthRepository.get(application) }
+                val onboarded by repository.onboarded.collectAsState()
                 Surface(Modifier.fillMaxSize()) {
-                    Crossfade(onboarded, label = "onboarding") { done -> if (done) HealthApp() else Onboarding(model::finishOnboarding) }
+                    Crossfade(onboarded, label = "onboarding") { done -> if (done) HealthApp() else Onboarding(repository::finishOnboarding) }
                 }
             }
         }
@@ -106,43 +98,39 @@ fun HealthApp() {
     }
 }
 
-private const val ONBOARDING_PAGES = 3
+private class OnboardingPage(val title: String, val text: String, val visual: @Composable () -> Unit)
+
+private val ONBOARDING = listOf(
+    OnboardingPage("Пейте воду", "Одно касание добавляет стакан, кольцо показывает, сколько осталось до вашей нормы.") {
+        DropAnimation(Modifier.size(200.dp))
+    },
+    OnboardingPage("Высыпайтесь", "Отмечайте сон ползунком, приложение оценит его и подскажет, когда лечь пораньше.") {
+        ProgressRing(0.8f, MaterialTheme.colorScheme.tertiary, Modifier.size(160.dp)) { Text("7,5 ч", style = MaterialTheme.typography.headlineMedium) }
+    },
+    OnboardingPage("Следите за самочувствием", "Оценка от 1 до 5 за пару секунд, а на вкладке «Статистика» видно, как день связан со сном и водой.") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (1..5).forEach { MoodFace(it, selected = it == 4) } }
+    },
+)
 
 /** Приветствие из трёх страниц: вода, сон, самочувствие. */
 @Composable
 fun Onboarding(onStart: () -> Unit) {
-    val pager = rememberPagerState { ONBOARDING_PAGES }
+    val pager = rememberPagerState { ONBOARDING.size }
     val scope = rememberCoroutineScope()
-    val last = pager.currentPage == ONBOARDING_PAGES - 1
+    val last = pager.currentPage == ONBOARDING.lastIndex
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        HorizontalPager(pager, Modifier.weight(1f)) { page ->
+        HorizontalPager(pager, Modifier.weight(1f)) { index ->
+            val page = ONBOARDING[index]
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                when (page) {
-                    0 -> DropAnimation(Modifier.size(200.dp))
-                    1 -> ProgressRing(0.8f, MaterialTheme.colorScheme.tertiary, Modifier.size(160.dp)) { Text("7,5 ч", style = MaterialTheme.typography.headlineMedium) }
-                    else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { (1..5).forEach { MoodFace(it, selected = it == 4) } }
-                }
-                Text(
-                    listOf("Пейте воду", "Высыпайтесь", "Следите за самочувствием")[page],
-                    Modifier.padding(top = 24.dp),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    listOf(
-                        "Одно касание добавляет стакан, кольцо показывает, сколько осталось до вашей нормы.",
-                        "Отмечайте сон ползунком, приложение оценит его и подскажет, когда лечь пораньше.",
-                        "Оценка от 1 до 5 за пару секунд, а на вкладке «Статистика» видно, как день связан со сном и водой.",
-                    )[page],
-                    Modifier.padding(top = 12.dp),
-                    textAlign = TextAlign.Center,
-                )
+                page.visual()
+                Text(page.title, Modifier.padding(top = 24.dp), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                Text(page.text, Modifier.padding(top = 12.dp), textAlign = TextAlign.Center)
             }
         }
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            repeat(ONBOARDING_PAGES) { index ->
+            ONBOARDING.indices.forEach { index ->
                 val color = if (index == pager.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-                Column(Modifier.size(10.dp).background(color, CircleShape)) {}
+                Box(Modifier.size(10.dp).background(color, CircleShape))
             }
         }
         Button(onClick = { if (last) onStart() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) { Text(if (last) "Начать" else "Дальше") }
