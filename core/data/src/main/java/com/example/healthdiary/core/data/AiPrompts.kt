@@ -1,7 +1,13 @@
 package com.example.healthdiary.core.data
 
-internal fun Day.describe() =
-    "$date: вода $waterMl мл, сон $sleepHours ч, шаги $steps, кофе $coffee чашек, самочувствие ${if (mood == 0) "не отмечено" else "$mood из 5"}"
+internal fun Day.describe() = buildString {
+    append("$date: вода $waterMl мл, сон $sleepHours ч, шаги $steps, кофе $coffee чашек, самочувствие ${if (mood == 0) "не отмечено" else "$mood из 5"}")
+    if (pulse > 0) append(", пульс $pulse")
+    if (workoutMin > 0) append(", тренировка $workoutMin мин")
+    if (weightKg > 0f) append(", вес $weightKg кг")
+    if (symptoms.isNotBlank()) append(", симптомы: $symptoms")
+    if (note.isNotBlank()) append(", заметка: $note")
+}
 
 /** Просьба дать совет по сегодняшним записям. */
 fun todayPrompt(day: Day) = "Мои записи за сегодня. ${day.describe()}. Расшифруй, что эти цифры значат для самочувствия, и дай совет на остаток дня в двух-трёх предложениях."
@@ -25,3 +31,9 @@ fun morningPrompt(yesterday: Day?) =
 fun bedtimePrompt(day: Day) =
     "Сейчас вечер, пора готовиться ко сну. Сегодня: ${day.describe()}. " +
         "Напиши одно спокойное напоминание лечь спать вовремя до 150 символов, без эмодзи."
+
+/** Просьба найти, что связано с плохим самочувствием и симптомами за месяц. */
+fun correlationPrompt(days: List<Day>) =
+    "Мои записи за последние дни:\n${days.joinToString("\n") { it.describe() }}\n" +
+        "Найди, что чаще совпадает с симптомами и низким самочувствием: сон, вода, кофе, шаги. " +
+        "Если данных мало, так и скажи. Три-четыре предложения, без диагнозов, в конце напомни, что это не медицинский совет."

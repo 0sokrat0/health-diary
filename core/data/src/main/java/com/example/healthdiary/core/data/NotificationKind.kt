@@ -8,4 +8,5 @@ enum class NotificationKind(val label: String) {
     MORNING("Итог вчерашнего дня"),
     WEEKLY("Итоги недели"),
     GOAL("Норма воды выполнена"),
+    MEDICINE("Лекарства и витамины"),
 }

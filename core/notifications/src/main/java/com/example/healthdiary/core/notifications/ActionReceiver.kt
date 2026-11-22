@@ -25,8 +25,9 @@ class ActionReceiver : BroadcastReceiver() {
                 when (type) {
                     WATER -> repository.changeToday { it.copy(waterMl = it.waterMl + value) }
                     MOOD -> repository.changeToday { it.copy(mood = value) }
+                    MED -> repository.setTaken(value.toLong(), true)
                 }
-                Notifier.cancel(context, kind)
+                Notifier.cancel(context, kind, if (type == MED) value else 0)
                 val crossedGoal = type == WATER && before < WATER_GOAL_ML && before + value >= WATER_GOAL_ML
                 if (crossedGoal) {
                     Notifier.show(context, NotificationKind.GOAL, "Вы выпили ${before + value} мл: дневная норма $WATER_GOAL_ML мл выполнена.")
@@ -43,5 +44,6 @@ class ActionReceiver : BroadcastReceiver() {
         const val KIND = "kind"
         const val WATER = "water"
         const val MOOD = "mood"
+        const val MED = "med"
     }
 }

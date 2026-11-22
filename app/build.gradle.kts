@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.healthdiary"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.healthdiary"
@@ -36,6 +36,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:today"))
     implementation(project(":feature:journal"))
+    implementation(project(":feature:medicines"))
     implementation(project(":feature:stats"))
     implementation(project(":core:notifications"))
     implementation("androidx.activity:activity-compose:1.9.3")

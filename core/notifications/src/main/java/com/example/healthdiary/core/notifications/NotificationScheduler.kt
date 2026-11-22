@@ -5,6 +5,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.example.healthdiary.core.data.Medicine
 import com.example.healthdiary.core.data.NotificationKind
 import java.time.DayOfWeek
 import java.time.Duration
@@ -25,6 +26,19 @@ object NotificationScheduler {
         plan(context, NotificationKind.BEDTIME, DAY, untilNext(LocalTime.of(22, 0)))
         plan(context, NotificationKind.MORNING, DAY, untilNext(LocalTime.of(8, 30)))
         plan(context, NotificationKind.WEEKLY, WEEK, untilNextSunday(LocalTime.of(19, 0)))
+    }
+
+    /** Ежедневное напоминание о лекарстве в его время; повторный вызов расписание не сдвигает. */
+    fun scheduleMedicine(context: Context, medicine: Medicine) {
+        val request = PeriodicWorkRequestBuilder<NotificationWorker>(DAY.toMillis(), TimeUnit.MILLISECONDS)
+            .setInitialDelay(untilNext(LocalTime.parse(medicine.time)).toMillis(), TimeUnit.MILLISECONDS)
+            .setInputData(workDataOf(NotificationWorker.KIND to NotificationKind.MEDICINE.name, NotificationWorker.MEDICINE_ID to medicine.id, NotificationWorker.MEDICINE_NAME to medicine.name))
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork("medicine_${medicine.id}", ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+
+    fun cancelMedicine(context: Context, id: Long) {
+        WorkManager.getInstance(context).cancelUniqueWork("medicine_$id")
     }
 
     private fun untilNext(time: LocalTime): Duration {

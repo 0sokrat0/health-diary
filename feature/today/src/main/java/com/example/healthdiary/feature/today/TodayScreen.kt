@@ -20,13 +20,25 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,7 +57,13 @@ import coil.compose.AsyncImage
 import com.example.healthdiary.core.data.Day
 import com.example.healthdiary.core.data.STEPS_GOAL
 import com.example.healthdiary.core.data.WATER_GOAL_ML
+import com.example.healthdiary.core.data.SYMPTOM_TAGS
 import com.example.healthdiary.core.data.adviceFor
+import com.example.healthdiary.core.data.bmi
+import com.example.healthdiary.core.data.bmiCategory
+import com.example.healthdiary.core.data.healthScore
+import com.example.healthdiary.core.data.scoreVerdict
+import com.example.healthdiary.core.data.symptomList
 import com.example.healthdiary.core.data.sleepVerdict
 import com.example.healthdiary.core.ui.AiCard
 import com.example.healthdiary.core.ui.LottieIcon
@@ -61,18 +79,27 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private const val SLEEP_RING_MAX_HOURS = 9f
+private const val WEIGHT_STEP_KG = 0.5f
+private const val MIN_HEIGHT_CM = 100
+private const val MAX_HEIGHT_CM = 250
+private const val MAX_NOTE = 300
+private const val NOTE_SAVE_DELAY_MS = 600L
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
 fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel()) {
     val day by model.today.collectAsState()
     val lastWaterMl by model.lastWaterMl.collectAsState()
+    val scoreDelta by model.scoreDelta.collectAsState()
     LazyColumn(modifier.padding(horizontal = 16.dp), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Hero() }
+        item { ScoreCard(day, scoreDelta) }
         item { WaterCard(day.waterMl, lastWaterMl, model) }
         item { SleepCard(day.sleepHours, model) }
         item { ActivityCard(day, model) }
         item { MoodCard(day.mood, model) }
+        item { WeightCard(day.weightKg, model) }
+        item { SymptomsCard(day, model) }
         item { AdviceCard(day) }
         item { AiCard("Расшифровка от ИИ", "Обновить", model.ai) }
     }
@@ -118,6 +145,28 @@ private fun Hero() {
             Text(phrase, style = MaterialTheme.typography.bodyMedium, color = Color.White)
         }
         LottieIcon(part.emoji, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(100.dp))
+    }
+}
+
+@Composable
+private fun ScoreCard(day: Day, delta: Int?) = Section("Индекс дня") {
+    val score = healthScore(day)
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        ProgressRing(score / 100f, MaterialTheme.colorScheme.primary, Modifier.size(110.dp).semantics { contentDescription = "Индекс дня $score из 100" }) {
+            Text("$score", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            AnimatedContent(scoreVerdict(score), label = "score") { Text(it, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+            Text(
+                when {
+                    delta == null -> "Вчера записей не было, сравнить не с чем."
+                    delta > 0 -> "На $delta выше, чем вчера."
+                    delta < 0 -> "На ${-delta} ниже, чем вчера."
+                    else -> "Как вчера."
+                },
+            )
+            Text("Вода, сон, шаги и самочувствие, лишний кофе снижает.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -200,6 +249,52 @@ private fun MoodCard(mood: Int, model: TodayViewModel) = Section("Самочув
     AnimatedContent(MOOD_NAMES[mood], Modifier.align(Alignment.CenterHorizontally), label = "mood") {
         Text(it, style = MaterialTheme.typography.titleMedium)
     }
+}
+
+@Composable
+private fun WeightCard(weightKg: Float, model: TodayViewModel) = Section("Вес и ИМТ") {
+    val lastWeight by model.lastWeightKg.collectAsState()
+    val heightCm by model.heightCm.collectAsState()
+    var heightDialog by remember { mutableStateOf(false) }
+    val weight = if (weightKg > 0f) weightKg else lastWeight
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(if (weightKg > 0f) "%.1f кг".format(weight) else "не отмечен", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            val index = bmi(weightKg, heightCm)
+            Text(if (index > 0f) "ИМТ %.1f: ${bmiCategory(index)}".format(index) else "Укажите рост, чтобы увидеть ИМТ", style = MaterialTheme.typography.bodySmall)
+        }
+        FilledTonalIconButton(onClick = { model.setWeight(weight - WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Уменьшить вес" }) { Icon(Icons.Filled.Remove, contentDescription = null) }
+        FilledTonalIconButton(onClick = { model.setWeight(weight + WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Увеличить вес" }) { Icon(Icons.Filled.Add, contentDescription = null) }
+    }
+    TextButton(onClick = { heightDialog = true }) { Text(if (heightCm > 0) "Рост: $heightCm см" else "Указать рост") }
+    if (heightDialog) HeightDialog(heightCm, onSave = model::saveHeight, onDismiss = { heightDialog = false })
+}
+
+@Composable
+private fun HeightDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf(if (current > 0) "$current" else "") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Рост, см") },
+        text = { OutlinedTextField(text, { text = it.filter(Char::isDigit).take(3) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)) },
+        confirmButton = { TextButton(onClick = { onSave(text.toIntOrNull() ?: 0); onDismiss() }, enabled = text.toIntOrNull() in MIN_HEIGHT_CM..MAX_HEIGHT_CM) { Text("Сохранить") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SymptomsCard(day: Day, model: TodayViewModel) = Section("Симптомы и заметка") {
+    val selected = day.symptomList()
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SYMPTOM_TAGS.forEach { tag -> FilterChip(selected = tag in selected, onClick = { model.toggleSymptom(tag) }, label = { Text(tag) }) }
+    }
+    var note by remember(day.date) { mutableStateOf(day.note) }
+    LaunchedEffect(note) {
+        delay(NOTE_SAVE_DELAY_MS) // пишем в базу, когда человек перестал печатать
+        if (note != day.note) model.setNote(note)
+    }
+    OutlinedTextField(note, { note = it.take(MAX_NOTE) }, Modifier.fillMaxWidth(), label = { Text("Заметка к дню") }, minLines = 2)
 }
 
 @Composable

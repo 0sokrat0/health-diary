@@ -12,12 +12,23 @@ class NotificationWorker(context: Context, params: WorkerParameters) : Coroutine
     override suspend fun doWork(): Result {
         val kind = NotificationKind.valueOf(inputData.getString(KIND) ?: return Result.failure())
         val repository = HealthRepository.get(applicationContext as Application)
-        repository.collectSteps(applicationContext)
+        repository.collectHealth(applicationContext)
+        if (kind == NotificationKind.MEDICINE) return remindMedicine(repository)
         textFor(kind, repository)?.let { Notifier.show(applicationContext, kind, it) }
+        return Result.success()
+    }
+
+    /** Напоминает о лекарстве, если сегодня оно ещё не отмечено как принятое. */
+    private suspend fun remindMedicine(repository: HealthRepository): Result {
+        val id = inputData.getLong(MEDICINE_ID, -1)
+        val name = inputData.getString(MEDICINE_NAME) ?: return Result.failure()
+        if (!repository.isTakenToday(id)) Notifier.show(applicationContext, NotificationKind.MEDICINE, name, id.toInt())
         return Result.success()
     }
 
     companion object {
         const val KIND = "kind"
+        const val MEDICINE_ID = "medicine_id"
+        const val MEDICINE_NAME = "medicine_name"
     }
 }

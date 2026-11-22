@@ -1,19 +1,35 @@
 package com.example.healthdiary.feature.stats
 
 import android.app.Application
+import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.healthdiary.core.data.AiAssistant
 import com.example.healthdiary.core.data.HealthRepository
+import com.example.healthdiary.core.data.ReportPdf
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withContext
 
-class StatsViewModel(app: Application) : AndroidViewModel(app) {
+private const val REPORT_DAYS = 30
+
+class StatsViewModel(private val app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
 
     /** Неделя в порядке времени, слева направо. */
     val week = repository.days.map { it.reversed() }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val ai = AiAssistant(viewModelScope, repository, "week") { repository.weekInsight() }
+
+    /** Что чаще совпадает с симптомами и плохим самочувствием за месяц. */
+    val correlations = AiAssistant(viewModelScope, repository, "correlations") { repository.correlations() }
+
+    /** Собирает PDF за месяц и возвращает ссылку, которой можно поделиться. */
+    suspend fun report(): Uri = withContext(Dispatchers.IO) {
+        val file = ReportPdf.create(app, repository.lastDays(REPORT_DAYS), repository.allMedicines(), repository.intakes(REPORT_DAYS), repository.heightCm.value)
+        FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+    }
 }

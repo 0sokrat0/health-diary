@@ -96,3 +96,23 @@ fun BarChart(
         color = hint,
     )
 }
+
+/** Линия значений по дням, например вес: шкала подгоняется под минимум и максимум, дни без значения пропускаются. */
+@Composable
+fun TrendChart(title: String, unit: String, week: List<Day>, value: (Day) -> Float) = Section(title) {
+    val points = week.map { it to value(it) }.filter { it.second > 0f }
+    if (points.size < 2) {
+        Text("Нужно хотя бы два дня с записью, чтобы построить линию.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return@Section
+    }
+    val line = MaterialTheme.colorScheme.primary
+    val lo = points.minOf { it.second } - 1f
+    val hi = points.maxOf { it.second } + 1f
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(100.dp)) {
+        val step = size.width / (points.size - 1)
+        val offsets = points.mapIndexed { i, p -> Offset(i * step, size.height * (1f - (p.second - lo) / (hi - lo))) }
+        offsets.zipWithNext { a, b -> drawLine(line, a, b, 3.dp.toPx()) }
+        offsets.forEach { drawCircle(line, 5.dp.toPx(), it) }
+    }
+    Text("${shortDate(points.first().first.date)}: ${format(points.first().second)} $unit, ${shortDate(points.last().first.date)}: ${format(points.last().second)} $unit", style = MaterialTheme.typography.bodySmall)
+}

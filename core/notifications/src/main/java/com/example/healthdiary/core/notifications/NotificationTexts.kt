@@ -32,6 +32,6 @@ suspend fun textFor(kind: NotificationKind, repository: HealthRepository): Strin
             smart(yesterday?.let { "Вчера вы выпили ${it.waterMl} мл воды и спали ${it.sleepHours} ч." } ?: "Доброе утро! Вчера записей не было, начните день со стакана воды.") { repository.morning() }
         }
         NotificationKind.WEEKLY -> weekReport(repository.week())
-        NotificationKind.GOAL -> null
+        NotificationKind.GOAL, NotificationKind.MEDICINE -> null
     }
 }

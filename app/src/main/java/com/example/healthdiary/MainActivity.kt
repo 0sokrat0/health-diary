@@ -21,6 +21,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import com.example.healthdiary.core.data.HealthConnectSync
 import com.example.healthdiary.core.data.HealthRepository
 import com.example.healthdiary.core.ui.LottieIcon
 import com.example.healthdiary.core.ui.HealthTheme
@@ -55,6 +57,7 @@ import com.example.healthdiary.core.ui.MoodFace
 import com.example.healthdiary.core.ui.R
 import com.example.healthdiary.core.notifications.NotificationScheduler
 import com.example.healthdiary.feature.journal.JournalScreen
+import com.example.healthdiary.feature.medicines.MedicinesScreen
 import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
 import kotlinx.coroutines.launch
@@ -63,12 +66,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationScheduler.scheduleAll(this)
+        lifecycleScope.launch { HealthRepository.get(application).allMedicines().forEach { NotificationScheduler.scheduleMedicine(this@MainActivity, it) } }
         setContent {
             HealthTheme {
                 val repository = remember { HealthRepository.get(application) }
                 val onboarded by repository.onboarded.collectAsState()
+                val healthConnect = rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
+                    lifecycleScope.launch { repository.collectHealth(applicationContext) }
+                }
                 val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-                    lifecycleScope.launch { repository.collectSteps(applicationContext) }
+                    lifecycleScope.launch {
+                        repository.collectHealth(applicationContext)
+                        if (HealthConnectSync.isAvailable(applicationContext) && !HealthConnectSync.hasPermissions(applicationContext)) healthConnect.launch(HealthConnectSync.permissions)
+                    }
                 }
                 LaunchedEffect(onboarded) {
                     if (!onboarded) return@LaunchedEffect
@@ -84,6 +94,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val title: String, val icon: ImageVector) {
     Today("Сегодня", Icons.Filled.WaterDrop),
+    Medicines("Лекарства", Icons.Filled.Medication),
     Journal("Журнал", Icons.Filled.History),
     Stats("Статистика", Icons.Filled.BarChart),
 }
@@ -105,6 +116,7 @@ fun HealthApp() {
         Crossfade(tab, Modifier.padding(padding), label = "tab") { current ->
             when (current) {
                 Tab.Today -> TodayScreen()
+                Tab.Medicines -> MedicinesScreen()
                 Tab.Journal -> JournalScreen()
                 Tab.Stats -> StatsScreen()
             }
