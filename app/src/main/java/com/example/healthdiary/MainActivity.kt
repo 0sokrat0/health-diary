@@ -1,8 +1,12 @@
 package com.example.healthdiary
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,17 +53,31 @@ import com.example.healthdiary.core.ui.LottieIcon
 import com.example.healthdiary.core.ui.HealthTheme
 import com.example.healthdiary.core.ui.MoodFace
 import com.example.healthdiary.core.ui.R
+import com.example.healthdiary.feature.journal.JournalScreen
 import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.launch
+
+private const val REMINDER_PERIOD_HOURS = 3L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "water_reminder", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<ReminderWorker>(REMINDER_PERIOD_HOURS, TimeUnit.HOURS).build(),
+        )
         setContent {
             HealthTheme {
                 val repository = remember { HealthRepository.get(application) }
                 val onboarded by repository.onboarded.collectAsState()
+                val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+                LaunchedEffect(onboarded) {
+                    if (onboarded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 Surface(Modifier.fillMaxSize()) {
                     Crossfade(onboarded, label = "onboarding") { done -> if (done) HealthApp() else Onboarding(repository::finishOnboarding) }
                 }
@@ -68,6 +88,7 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab(val title: String, val icon: ImageVector) {
     Today("Сегодня", Icons.Filled.WaterDrop),
+    Journal("Журнал", Icons.Filled.History),
     Stats("Статистика", Icons.Filled.BarChart),
 }
 
@@ -88,6 +109,7 @@ fun HealthApp() {
         Crossfade(tab, Modifier.padding(padding), label = "tab") { current ->
             when (current) {
                 Tab.Today -> TodayScreen()
+                Tab.Journal -> JournalScreen()
                 Tab.Stats -> StatsScreen()
             }
         }

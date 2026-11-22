@@ -21,3 +21,10 @@ fun sleepVerdict(hours: Float): String = when {
     hours <= 9f -> "Отлично"
     else -> "Много"
 }
+
+/** Текст недели для отправки в мессенджер: по строке на день и средние значения. */
+fun weekReport(week: List<Day>): String {
+    if (week.isEmpty()) return "В дневнике воды и сна пока нет записей."
+    val lines = week.joinToString("\n") { "${it.date}: вода ${it.waterMl} мл, сон ${it.sleepHours} ч, самочувствие ${if (it.mood == 0) "-" else "${it.mood}/5"}" }
+    return "Моя неделя в дневнике воды и сна\n$lines\nВ среднем воды ${week.map { it.waterMl }.average().toInt()} мл в день"
+}

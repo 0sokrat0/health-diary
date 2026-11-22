@@ -23,6 +23,9 @@ interface DayDao {
     @Query("SELECT * FROM day ORDER BY date DESC LIMIT 7")
     fun lastWeek(): Flow<List<Day>>
 
+    @Query("SELECT * FROM day ORDER BY date DESC")
+    fun all(): Flow<List<Day>>
+
     @Query("SELECT * FROM day WHERE date = :date")
     suspend fun find(date: String): Day?
 

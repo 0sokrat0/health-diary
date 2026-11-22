@@ -1,0 +1,42 @@
+package com.example.healthdiary.core.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+
+val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
+
+/** Пять настроений в ряд: выбор одним касанием. */
+@Composable
+fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+    (1..5).forEach { level ->
+        Box(
+            Modifier.size(52.dp).clip(CircleShape).selectable(mood == level, role = Role.RadioButton, onClick = { onSelect(level) })
+                .semantics { contentDescription = "Самочувствие $level из 5, ${MOOD_NAMES[level]}" },
+            contentAlignment = Alignment.Center,
+        ) { MoodFace(level, mood == level) }
+    }
+}
+
+/** Ползунок сна от 0 до 12 часов с шагом полчаса. */
+@Composable
+fun SleepSlider(hours: Float, onChange: (Float) -> Unit) = Slider(
+    value = hours,
+    onValueChange = onChange,
+    valueRange = 0f..12f,
+    steps = 23,
+    modifier = Modifier.semantics { contentDescription = "Сон, часов" },
+)

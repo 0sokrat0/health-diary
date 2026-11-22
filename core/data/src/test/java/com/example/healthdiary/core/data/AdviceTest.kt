@@ -20,4 +20,11 @@ class AdviceTest {
         assertEquals("Мало", sleepVerdict(5f))
         assertEquals("Отлично", sleepVerdict(7.5f))
     }
+
+    @Test
+    fun `week report lists every day and the average`() {
+        val report = weekReport(listOf(Day("2026-11-22", 1000, 7f, 4), Day("2026-11-23", 2000, 8f, 5)))
+        assertEquals(4, report.lines().size)
+        assertEquals("В среднем воды 1500 мл в день", report.lines().last())
+    }
 }
