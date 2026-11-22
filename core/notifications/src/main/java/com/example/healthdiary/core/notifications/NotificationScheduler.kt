@@ -25,7 +25,7 @@ object NotificationScheduler {
         plan(context, NotificationKind.MOOD, DAY, untilNext(LocalTime.of(20, 0)))
         plan(context, NotificationKind.BEDTIME, DAY, untilNext(LocalTime.of(22, 0)))
         plan(context, NotificationKind.MORNING, DAY, untilNext(LocalTime.of(8, 30)))
-        plan(context, NotificationKind.WEEKLY, WEEK, untilNextSunday(LocalTime.of(19, 0)))
+        plan(context, NotificationKind.WEEKLY, WEEK, untilNext(LocalTime.of(19, 0), DayOfWeek.SUNDAY))
     }
 
     /** Ежедневное напоминание о лекарстве в его время; повторный вызов расписание не сдвигает. */
@@ -41,16 +41,11 @@ object NotificationScheduler {
         WorkManager.getInstance(context).cancelUniqueWork("medicine_$id")
     }
 
-    private fun untilNext(time: LocalTime): Duration {
+    /** Сколько ждать до ближайшего [time], а для недельных задач до ближайшего [day] в это время. */
+    private fun untilNext(time: LocalTime, day: DayOfWeek? = null): Duration {
         val now = LocalDateTime.now()
-        val today = now.toLocalDate().atTime(time)
-        return Duration.between(now, if (today.isAfter(now)) today else today.plusDays(1))
-    }
-
-    private fun untilNextSunday(time: LocalTime): Duration {
-        val now = LocalDateTime.now()
-        val sunday = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)).atTime(time)
-        return Duration.between(now, if (sunday.isAfter(now)) sunday else sunday.plusWeeks(1))
+        val first = now.toLocalDate().let { if (day == null) it else it.with(TemporalAdjusters.nextOrSame(day)) }.atTime(time)
+        return Duration.between(now, if (first.isAfter(now)) first else first.plus(if (day == null) DAY else WEEK))
     }
 
     private fun plan(context: Context, kind: NotificationKind, period: Duration, delay: Duration) {

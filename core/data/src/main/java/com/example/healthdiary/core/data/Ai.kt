@@ -2,15 +2,14 @@ package com.example.healthdiary.core.data
 
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.UnknownHostException
 import java.net.URL
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,14 +22,6 @@ private const val READ_TIMEOUT_MS = 60_000
 private const val SYSTEM_PROMPT =
     "Ты дружелюбный помощник в дневнике воды и сна. Отвечай по-русски, коротко, без диагнозов и без списков. " +
         "Нормы: вода $WATER_GOAL_ML мл в день, сон 7–9 часов."
-
-/** Ответ нейросети в понятном для экрана виде. */
-sealed interface AiState {
-    data object Idle : AiState
-    data object Loading : AiState
-    data class Done(val text: String) : AiState
-    data class Failed(val message: String) : AiState
-}
 
 /** Текст ответа из JSON OpenRouter. */
 internal fun parseReply(body: String): String =
@@ -69,40 +60,15 @@ class OpenRouterClient {
     }
 }
 
-/** Выполняет запрос к нейросети и превращает результат или ошибку в состояние для экрана. */
-suspend fun aiState(request: suspend () -> String): AiState = try {
-    AiState.Done(request())
+/** Ответ нейросети или null, если ключа нет, нет сети или запрос не удался: тогда блок на экране не показывается. */
+suspend fun aiText(request: suspend () -> String): String? = try {
+    request()
 } catch (e: CancellationException) {
     throw e
-} catch (e: UnknownHostException) {
-    AiState.Failed("Нет доступа к OpenRouter: проверьте интернет и VPN.")
 } catch (e: Exception) {
-    AiState.Failed(e.message ?: "Не удалось получить ответ.")
+    null
 }
 
-/** Расшифровка данных нейросетью на экране: запускается при открытии, кнопка обновляет. */
-class AiAssistant(
-    private val scope: CoroutineScope,
-    private val repository: HealthRepository,
-    private val cacheKey: String,
-    private val request: suspend () -> String,
-) {
-    private val _state = MutableStateFlow<AiState>(AiState.Idle)
-    val state: StateFlow<AiState> = _state.asStateFlow()
-    val available: Boolean = AiKey.isAvailable
-
-    init {
-        // Расшифровка начинается сама: берём сегодняшний ответ из кэша или спрашиваем нейросеть
-        if (available) repository.cachedInsight(cacheKey)?.let { _state.value = AiState.Done(it) } ?: ask()
-    }
-
-    /** Запрашивает свежую расшифровку и запоминает её на день. */
-    fun ask() {
-        scope.launch {
-            _state.value = AiState.Loading
-            val result = aiState(request)
-            _state.value = result
-            if (result is AiState.Done) repository.cacheInsight(cacheKey, result.text)
-        }
-    }
-}
+/** Расшифровка данных нейросетью: появляется сама при открытии экрана, свежий ответ (не старше 3 часов) берётся из кэша. */
+fun HealthRepository.insight(scope: CoroutineScope, key: String, request: suspend () -> String): StateFlow<String?> =
+    flow { emit(cachedInsight(key) ?: aiText(request)?.also { cacheInsight(key, it) }) }.stateIn(scope, SharingStarted.Eagerly, null)

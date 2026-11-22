@@ -26,7 +26,7 @@ import com.example.healthdiary.core.data.SLEEP_GOAL_HOURS
 import com.example.healthdiary.core.data.STEPS_GOAL
 import com.example.healthdiary.core.data.WATER_GOAL_ML
 import com.example.healthdiary.core.data.weekReport
-import com.example.healthdiary.core.ui.AiCard
+import com.example.healthdiary.core.ui.Section
 import com.example.healthdiary.core.data.healthScore
 import com.example.healthdiary.core.ui.BarChart
 import com.example.healthdiary.core.ui.TrendChart
@@ -42,11 +42,13 @@ private const val COFFEE_CHART_MAX = 6f
 @Composable
 fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel()) {
     val week by model.week.collectAsState()
+    val weekInsight by model.insight.collectAsState()
+    val correlations by model.correlations.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     LazyColumn(modifier.padding(horizontal = 16.dp), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { AiCard("Разбор недели от ИИ", "Обновить", model.ai) }
-        item { AiCard("Что влияет на самочувствие", "Обновить", model.correlations) }
+        weekInsight?.let { text -> item { Section("Разбор недели от ИИ") { Text(text) } } }
+        correlations?.let { text -> item { Section("Что влияет на самочувствие") { Text(text) } } }
         item { BarChart("Индекс дня", "из 100", week, MaterialTheme.colorScheme.primary, SCORE_MAX, GOOD_SCORE) { healthScore(it).toFloat() } }
         item { BarChart("Вода за неделю", "мл", week, MaterialTheme.colorScheme.primary, WATER_GOAL_ML.toFloat(), WATER_GOAL_ML.toFloat()) { it.waterMl.toFloat() } }
         item { BarChart("Сон за неделю", "ч", week, MaterialTheme.colorScheme.tertiary, SLEEP_CHART_MAX_HOURS, SLEEP_GOAL_HOURS) { it.sleepHours } }

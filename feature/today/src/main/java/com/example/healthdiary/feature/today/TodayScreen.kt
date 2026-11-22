@@ -18,7 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material.icons.filled.DirectionsWalk
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
@@ -65,7 +65,6 @@ import com.example.healthdiary.core.data.healthScore
 import com.example.healthdiary.core.data.scoreVerdict
 import com.example.healthdiary.core.data.symptomList
 import com.example.healthdiary.core.data.sleepVerdict
-import com.example.healthdiary.core.ui.AiCard
 import com.example.healthdiary.core.ui.LottieIcon
 import com.example.healthdiary.core.ui.MOOD_NAMES
 import com.example.healthdiary.core.ui.MoodPicker
@@ -91,6 +90,7 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     val day by model.today.collectAsState()
     val lastWaterMl by model.lastWaterMl.collectAsState()
     val scoreDelta by model.scoreDelta.collectAsState()
+    val insight by model.insight.collectAsState()
     LazyColumn(modifier.padding(horizontal = 16.dp), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Hero() }
         item { ScoreCard(day, scoreDelta) }
@@ -101,7 +101,7 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
         item { WeightCard(day.weightKg, model) }
         item { SymptomsCard(day, model) }
         item { AdviceCard(day) }
-        item { AiCard("Расшифровка от ИИ", "Обновить", model.ai) }
+        insight?.let { text -> item { Section("Расшифровка от ИИ") { Text(text) } } }
     }
 }
 
@@ -141,7 +141,7 @@ private fun Hero() {
         AsyncImage(part.banner, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
         Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 120.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(part.greeting, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
-            Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale("ru"))).replaceFirstChar { it.uppercase() }, color = Color.White)
+            Text(LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("ru"))).replaceFirstChar { it.uppercase() }, color = Color.White)
             Text(phrase, style = MaterialTheme.typography.bodyMedium, color = Color.White)
         }
         LottieIcon(part.emoji, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(100.dp))
@@ -226,7 +226,7 @@ private fun ActivityCard(day: Day, model: TodayViewModel) = Section("Движе�
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         ProgressRing(day.steps / STEPS_GOAL.toFloat(), MaterialTheme.colorScheme.secondary, Modifier.size(110.dp).semantics { contentDescription = "Шагов ${day.steps} из $STEPS_GOAL" }) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Filled.DirectionsWalk, contentDescription = null, Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Filled.DirectionsWalk, contentDescription = null, Modifier.size(20.dp))
                 Text("${day.steps}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
         }

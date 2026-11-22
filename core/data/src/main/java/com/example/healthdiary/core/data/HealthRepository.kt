@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val INSIGHT_TTL_MS = 3 * 60 * 60 * 1000L
+
 /** Единственный источник данных для всех экранов: записи по дням в Room, мелкие настройки в SharedPreferences. */
 class HealthRepository private constructor(app: Application) {
     private val database = Room.databaseBuilder(app, AppDatabase::class.java, "health.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
@@ -114,18 +116,15 @@ class HealthRepository private constructor(app: Application) {
         }
     }
 
-    /** Ответ нейросети, уже полученный сегодня под этим ключом: повторный запрос не нужен. */
-    fun cachedInsight(key: String): String? =
-        prefs.getString("insight_$key", null)?.takeIf { it.startsWith("${LocalDate.now()}|") }?.substringAfter('|')
+    /** Ответ нейросети, полученный меньше [INSIGHT_TTL_MS] назад: повторный запрос не нужен. */
+    fun cachedInsight(key: String): String? {
+        val (time, text) = (prefs.getString("insight2_$key", null) ?: return null).split('|', limit = 2)
+        return text.takeIf { System.currentTimeMillis() - (time.toLongOrNull() ?: 0) < INSIGHT_TTL_MS }
+    }
 
-    fun cacheInsight(key: String, text: String) = prefs.edit().putString("insight_$key", "${LocalDate.now()}|$text").apply()
+    fun cacheInsight(key: String, text: String) = prefs.edit().putString("insight2_$key", "${System.currentTimeMillis()}|$text").apply()
 
-    suspend fun todayAdvice() = ai.ask(todayPrompt(today()))
-    suspend fun weekInsight() = ai.ask(weekPrompt(week()))
-    suspend fun correlations() = ai.ask(correlationPrompt(lastDays(30)))
-    suspend fun reminder(hour: Int) = ai.ask(reminderPrompt(today(), hour))
-    suspend fun morning() = ai.ask(morningPrompt(yesterday()))
-    suspend fun bedtime() = ai.ask(bedtimePrompt(today()))
+    suspend fun ask(prompt: String) = ai.ask(prompt)
 
     companion object {
         @Volatile private var instance: HealthRepository? = null

@@ -57,7 +57,7 @@ import kotlinx.coroutines.launch
 private const val MAX_WATER_DIGITS = 5
 
 private fun prettyDate(date: String) =
-    LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EE, d MMMM", Locale("ru"))).replaceFirstChar { it.uppercase() }
+    LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EE, d MMMM", Locale.forLanguageTag("ru"))).replaceFirstChar { it.uppercase() }
 
 /** Журнал всех дней: нажатие открывает правку, кнопка сверху добавляет забытый день. */
 @Composable

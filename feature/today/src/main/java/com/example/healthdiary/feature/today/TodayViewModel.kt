@@ -3,10 +3,11 @@ package com.example.healthdiary.feature.today
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.healthdiary.core.data.AiAssistant
 import com.example.healthdiary.core.data.Day
 import com.example.healthdiary.core.data.HealthRepository
 import com.example.healthdiary.core.data.healthScore
+import com.example.healthdiary.core.data.insight
+import com.example.healthdiary.core.data.todayPrompt
 import com.example.healthdiary.core.data.todayOrEmpty
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +41,8 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
     /** Сколько воды добавлено последним нажатием: его можно отменить. */
     val lastWaterMl = _lastWaterMl.asStateFlow()
 
-    val ai = AiAssistant(viewModelScope, repository, "today") { repository.todayAdvice() }
+    /** Расшифровка дня от нейросети; null, пока ответа нет или если его не будет. */
+    val insight = repository.insight(viewModelScope, "today") { repository.ask(todayPrompt(repository.today())) }
 
     fun addWater(ml: Int) {
         _lastWaterMl.value = ml
