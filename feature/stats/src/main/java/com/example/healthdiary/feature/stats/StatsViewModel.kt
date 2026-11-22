@@ -15,5 +15,5 @@ class StatsViewModel(app: Application) : AndroidViewModel(app) {
     /** Неделя в порядке времени, слева направо. */
     val week = repository.days.map { it.reversed() }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val ai = AiAssistant(viewModelScope, repository) { repository.weekInsight() }
+    val ai = AiAssistant(viewModelScope, repository, "week") { repository.weekInsight() }
 }

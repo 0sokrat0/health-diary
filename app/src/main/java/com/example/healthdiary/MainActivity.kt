@@ -1,7 +1,6 @@
 package com.example.healthdiary
 
 import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -48,35 +47,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import com.example.healthdiary.core.data.HealthRepository
 import com.example.healthdiary.core.ui.LottieIcon
 import com.example.healthdiary.core.ui.HealthTheme
 import com.example.healthdiary.core.ui.MoodFace
 import com.example.healthdiary.core.ui.R
+import com.example.healthdiary.core.notifications.NotificationScheduler
 import com.example.healthdiary.feature.journal.JournalScreen
 import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.launch
-
-private const val REMINDER_PERIOD_HOURS = 3L
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "water_reminder", ExistingPeriodicWorkPolicy.KEEP, PeriodicWorkRequestBuilder<ReminderWorker>(REMINDER_PERIOD_HOURS, TimeUnit.HOURS).build(),
-        )
+        NotificationScheduler.scheduleAll(this)
         setContent {
             HealthTheme {
                 val repository = remember { HealthRepository.get(application) }
                 val onboarded by repository.onboarded.collectAsState()
-                val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+                val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+                    lifecycleScope.launch { repository.collectSteps(applicationContext) }
+                }
                 LaunchedEffect(onboarded) {
-                    if (onboarded && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    if (!onboarded) return@LaunchedEffect
+                    permissions.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION))
                 }
                 Surface(Modifier.fillMaxSize()) {
                     Crossfade(onboarded, label = "onboarding") { done -> if (done) HealthApp() else Onboarding(repository::finishOnboarding) }

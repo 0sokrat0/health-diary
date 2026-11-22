@@ -26,7 +26,7 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
     /** Сколько воды добавлено последним нажатием: его можно отменить. */
     val lastWaterMl = _lastWaterMl.asStateFlow()
 
-    val ai = AiAssistant(viewModelScope, repository) { repository.todayAdvice() }
+    val ai = AiAssistant(viewModelScope, repository, "today") { repository.todayAdvice() }
 
     fun addWater(ml: Int) {
         _lastWaterMl.value = ml
@@ -41,6 +41,7 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setSleep(hours: Float) = change { it.copy(sleepHours = hours) }
     fun setMood(level: Int) = change { it.copy(mood = level) }
+    fun addCoffee(delta: Int) = change { it.copy(coffee = (it.coffee + delta).coerceAtLeast(0)) }
 
     private fun change(update: (Day) -> Day) {
         viewModelScope.launch { repository.changeToday(update) }

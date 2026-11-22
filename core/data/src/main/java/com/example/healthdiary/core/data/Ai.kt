@@ -8,11 +8,8 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -43,10 +40,10 @@ internal fun parseReply(body: String): String =
 internal fun parseError(body: String): String =
     runCatching { JSONObject(body).getJSONObject("error").getString("message") }.getOrDefault(body.take(200))
 
-/** Клиент OpenRouter: один запрос «вопрос в ответ», ключ берётся при каждом вызове. */
-class OpenRouterClient(private val apiKey: () -> String) {
+/** Клиент OpenRouter: один запрос «вопрос в ответ» со встроенным ключом. */
+class OpenRouterClient {
     suspend fun ask(prompt: String): String = withContext(Dispatchers.IO) {
-        check(apiKey().isNotBlank()) { "Укажите ключ OpenRouter." }
+        check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без ключа OpenRouter." }
         val messages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
             .put(JSONObject().put("role", "user").put("content", prompt))
@@ -58,7 +55,7 @@ class OpenRouterClient(private val apiKey: () -> String) {
             connection.connectTimeout = CONNECT_TIMEOUT_MS
             connection.readTimeout = READ_TIMEOUT_MS
             connection.doOutput = true
-            connection.setRequestProperty("Authorization", "Bearer ${apiKey()}")
+            connection.setRequestProperty("Authorization", "Bearer ${AiKey.value()}")
             connection.setRequestProperty("Content-Type", "application/json")
             connection.outputStream.use { it.write(body.toString().toByteArray()) }
 
@@ -83,19 +80,29 @@ suspend fun aiState(request: suspend () -> String): AiState = try {
     AiState.Failed(e.message ?: "Не удалось получить ответ.")
 }
 
-/** Один вопрос к нейросети на экране: состояние, запуск и ключ. */
-class AiAssistant(private val scope: CoroutineScope, private val repository: HealthRepository, private val request: suspend () -> String) {
+/** Расшифровка данных нейросетью на экране: запускается при открытии, кнопка обновляет. */
+class AiAssistant(
+    private val scope: CoroutineScope,
+    private val repository: HealthRepository,
+    private val cacheKey: String,
+    private val request: suspend () -> String,
+) {
     private val _state = MutableStateFlow<AiState>(AiState.Idle)
     val state: StateFlow<AiState> = _state.asStateFlow()
-    val hasKey: StateFlow<Boolean> = repository.apiKey.map { it.isNotBlank() }
-        .stateIn(scope, SharingStarted.Eagerly, repository.apiKey.value.isNotBlank())
+    val available: Boolean = AiKey.isAvailable
 
+    init {
+        // Расшифровка начинается сама: берём сегодняшний ответ из кэша или спрашиваем нейросеть
+        if (available) repository.cachedInsight(cacheKey)?.let { _state.value = AiState.Done(it) } ?: ask()
+    }
+
+    /** Запрашивает свежую расшифровку и запоминает её на день. */
     fun ask() {
         scope.launch {
             _state.value = AiState.Loading
-            _state.value = aiState(request)
+            val result = aiState(request)
+            _state.value = result
+            if (result is AiState.Done) repository.cacheInsight(cacheKey, result.text)
         }
     }
-
-    fun saveKey(key: String) = repository.saveApiKey(key)
 }

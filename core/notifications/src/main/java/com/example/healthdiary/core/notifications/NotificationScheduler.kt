@@ -1,0 +1,49 @@
+package com.example.healthdiary.core.notifications
+
+import android.content.Context
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import com.example.healthdiary.core.data.NotificationKind
+import java.time.DayOfWeek
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.temporal.TemporalAdjusters
+import java.util.concurrent.TimeUnit
+
+private val WATER_PERIOD = Duration.ofHours(3)
+private val DAY = Duration.ofDays(1)
+private val WEEK = Duration.ofDays(7)
+
+/** Ставит в WorkManager расписание всех уведомлений; повторный вызов расписание не сдвигает. */
+object NotificationScheduler {
+    fun scheduleAll(context: Context) {
+        plan(context, NotificationKind.WATER, WATER_PERIOD, Duration.ZERO)
+        plan(context, NotificationKind.MOOD, DAY, untilNext(LocalTime.of(20, 0)))
+        plan(context, NotificationKind.BEDTIME, DAY, untilNext(LocalTime.of(22, 0)))
+        plan(context, NotificationKind.MORNING, DAY, untilNext(LocalTime.of(8, 30)))
+        plan(context, NotificationKind.WEEKLY, WEEK, untilNextSunday(LocalTime.of(19, 0)))
+    }
+
+    private fun untilNext(time: LocalTime): Duration {
+        val now = LocalDateTime.now()
+        val today = now.toLocalDate().atTime(time)
+        return Duration.between(now, if (today.isAfter(now)) today else today.plusDays(1))
+    }
+
+    private fun untilNextSunday(time: LocalTime): Duration {
+        val now = LocalDateTime.now()
+        val sunday = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)).atTime(time)
+        return Duration.between(now, if (sunday.isAfter(now)) sunday else sunday.plusWeeks(1))
+    }
+
+    private fun plan(context: Context, kind: NotificationKind, period: Duration, delay: Duration) {
+        val request = PeriodicWorkRequestBuilder<NotificationWorker>(period.toMillis(), TimeUnit.MILLISECONDS)
+            .setInitialDelay(delay.toMillis(), TimeUnit.MILLISECONDS)
+            .setInputData(workDataOf(NotificationWorker.KIND to kind.name))
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork("notify_${kind.name}", ExistingPeriodicWorkPolicy.KEEP, request)
+    }
+}

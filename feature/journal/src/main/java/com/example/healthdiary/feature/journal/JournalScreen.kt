@@ -90,7 +90,7 @@ private fun DayRow(day: Day, onClick: () -> Unit) = Card(
         Column(Modifier.weight(1f)) {
             Text(prettyDate(day.date), fontWeight = FontWeight.Bold)
             Text(
-                "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон %.1f ч".format(day.sleepHours),
+                "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон %.1f ч, шаги ${day.steps}, кофе ${day.coffee}".format(day.sleepHours),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (day.waterMl >= WATER_GOAL_ML) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -123,6 +123,8 @@ private fun DatePickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
 @Composable
 private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
     var water by remember { mutableStateOf(day.waterMl.toString()) }
+    var steps by remember { mutableStateOf(day.steps.toString()) }
+    var coffee by remember { mutableStateOf(day.coffee.toString()) }
     var sleep by remember { mutableFloatStateOf(day.sleepHours) }
     var mood by remember { mutableIntStateOf(day.mood) }
     AlertDialog(
@@ -134,13 +136,21 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
                     water, { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) }, label = { Text("Вода, мл") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
                 )
+                OutlinedTextField(
+                    steps, { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) }, label = { Text("Шаги") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                )
+                OutlinedTextField(
+                    coffee, { coffee = it.filter(Char::isDigit).take(2) }, label = { Text("Кофе, чашек") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                )
                 Text("Сон: %.1f ч".format(sleep))
                 SleepSlider(sleep) { sleep = it }
                 Text("Самочувствие")
                 MoodPicker(mood) { mood = it }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(day.copy(waterMl = water.toIntOrNull() ?: 0, sleepHours = sleep, mood = mood)); onDismiss() }) { Text("Сохранить") } },
+        confirmButton = { TextButton(onClick = { onSave(day.copy(waterMl = water.toIntOrNull() ?: 0, sleepHours = sleep, mood = mood, steps = steps.toIntOrNull() ?: 0, coffee = coffee.toIntOrNull() ?: 0)); onDismiss() }) { Text("Сохранить") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
     )
 }

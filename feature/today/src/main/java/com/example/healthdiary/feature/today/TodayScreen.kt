@@ -17,7 +17,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Coffee
+import androidx.compose.material.icons.filled.DirectionsWalk
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.healthdiary.core.data.Day
+import com.example.healthdiary.core.data.STEPS_GOAL
 import com.example.healthdiary.core.data.WATER_GOAL_ML
 import com.example.healthdiary.core.data.adviceFor
 import com.example.healthdiary.core.data.sleepVerdict
@@ -66,9 +71,10 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
         item { Hero() }
         item { WaterCard(day.waterMl, lastWaterMl, model) }
         item { SleepCard(day.sleepHours, model) }
+        item { ActivityCard(day, model) }
         item { MoodCard(day.mood, model) }
         item { AdviceCard(day) }
-        item { AiCard("Совет от ИИ", "Спросить ИИ", model.ai) }
+        item { AiCard("Расшифровка от ИИ", "Обновить", model.ai) }
     }
 }
 
@@ -139,6 +145,28 @@ private fun SleepCard(hours: Float, model: TodayViewModel) = Section("Сон") {
         LottieIcon(R.raw.emoji_sleep, Modifier.size(64.dp))
     }
     SleepSlider(hours, model::setSleep)
+}
+
+@Composable
+private fun ActivityCard(day: Day, model: TodayViewModel) = Section("Движение и кофе") {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        ProgressRing(day.steps / STEPS_GOAL.toFloat(), MaterialTheme.colorScheme.secondary, Modifier.size(110.dp).semantics { contentDescription = "Шагов ${day.steps} из $STEPS_GOAL" }) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(Icons.Filled.DirectionsWalk, contentDescription = null, Modifier.size(20.dp))
+                Text("${day.steps}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text("Шаги из $STEPS_GOAL", style = MaterialTheme.typography.titleSmall)
+            Text("Считает шагомер телефона", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Icon(Icons.Filled.Coffee, contentDescription = null)
+        Text("Кофе: ${day.coffee}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        FilledTonalIconButton(onClick = { model.addCoffee(-1) }, modifier = Modifier.semantics { contentDescription = "Убрать чашку кофе" }) { Icon(Icons.Filled.Remove, contentDescription = null) }
+        FilledTonalIconButton(onClick = { model.addCoffee(1) }, modifier = Modifier.semantics { contentDescription = "Добавить чашку кофе" }) { Icon(Icons.Filled.Add, contentDescription = null) }
+    }
 }
 
 @Composable
