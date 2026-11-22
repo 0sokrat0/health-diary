@@ -1,4 +1,4 @@
-package com.example.healthdiary
+package com.example.healthdiary.core.data
 
 import androidx.room.Dao
 import androidx.room.Database
@@ -34,3 +34,6 @@ interface DayDao {
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dayDao(): DayDao
 }
+
+/** Запись за сегодня из списка последних дней или пустая, если сегодня ещё ничего не вносили. */
+fun List<Day>.todayOrEmpty(): Day = firstOrNull { it.date == java.time.LocalDate.now().toString() } ?: Day(java.time.LocalDate.now().toString())

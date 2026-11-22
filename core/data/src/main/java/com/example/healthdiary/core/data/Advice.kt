@@ -1,4 +1,4 @@
-package com.example.healthdiary
+package com.example.healthdiary.core.data
 
 import java.time.LocalDate
 
@@ -11,7 +11,7 @@ fun waterGoal(weightKg: Int) = weightKg * ML_PER_KG
 
 /** Рекомендации по записи за день: простые правила, без обращения к сети. */
 fun adviceFor(day: Day, goalMl: Int): List<String> = buildList {
-    if (day.waterMl < goalMl) add("Выпейте ещё ${goalMl - day.waterMl} мл воды до нормы $goalMl мл.")
+    if (day.waterMl < goalMl) add("До нормы осталось выпить ${goalMl - day.waterMl} мл воды из $goalMl мл.")
     if (day.sleepHours == 0f) add("Отметьте, сколько вы спали.")
     else if (day.sleepHours < SLEEP_GOAL_HOURS) add("Сон меньше ${SLEEP_GOAL_HOURS.toInt()} часов: сегодня лягте пораньше.")
     if (day.mood in 1..LOW_MOOD) add("Самочувствие низкое: пройдитесь на свежем воздухе и выпейте воды.")
@@ -29,4 +29,13 @@ fun streak(days: List<Day>, today: LocalDate, goalMl: Int): Int {
         date = date.minusDays(1)
     }
     return count
+}
+
+/** Короткая оценка сна для кольца на главном экране. */
+fun sleepVerdict(hours: Float): String = when {
+    hours == 0f -> "Не отмечен"
+    hours < 6f -> "Мало"
+    hours < SLEEP_GOAL_HOURS -> "Почти норма"
+    hours <= 9f -> "Отлично"
+    else -> "Много"
 }
