@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
 
 @Composable
-fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) =
+fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         (1..5).forEach { level ->
             Box(
@@ -40,9 +40,10 @@ fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) =
             }
         }
     }
+}
 
 @Composable
-fun SleepSlider(hours: Float, onChange: (Float) -> Unit) =
+fun SleepSlider(hours: Float, onChange: (Float) -> Unit) {
     Slider(
         value = hours,
         onValueChange = onChange,
@@ -50,3 +51,4 @@ fun SleepSlider(hours: Float, onChange: (Float) -> Unit) =
         steps = 23,
         modifier = Modifier.semantics { contentDescription = "Сон, часов" },
     )
+}

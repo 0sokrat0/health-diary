@@ -51,7 +51,7 @@ fun BarChart(
     max: Float,
     goal: Float? = null,
     value: (Day) -> Float,
-) =
+) {
     Section(title) {
         if (week.isEmpty()) {
             LottieIcon(R.raw.emoji_drop, Modifier.size(96.dp).align(Alignment.CenterHorizontally))
@@ -142,9 +142,10 @@ fun BarChart(
             color = hint,
         )
     }
+}
 
 @Composable
-fun TrendChart(title: String, unit: String, week: List<Day>, value: (Day) -> Float) =
+fun TrendChart(title: String, unit: String, week: List<Day>, value: (Day) -> Float) {
     Section(title) {
         val points = week.map { it to value(it) }.filter { it.second > 0f }
         if (points.size < 2) {
@@ -171,3 +172,4 @@ fun TrendChart(title: String, unit: String, week: List<Day>, value: (Day) -> Flo
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}

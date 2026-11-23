@@ -47,13 +47,14 @@ fun Section(
     modifier: Modifier = Modifier,
     accent: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit,
-) =
+) {
     Card(modifier.fillMaxWidth(), colors = sectionColors()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = accent)
             content()
         }
     }
+}
 
 @Composable
 fun CollapsibleSection(

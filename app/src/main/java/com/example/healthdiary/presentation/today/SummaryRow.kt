@@ -65,7 +65,7 @@ private fun RowScope.SummaryChip(
     label: String,
     color: Color,
     onClick: () -> Unit,
-) =
+) {
     Surface(
         onClick,
         Modifier.weight(1f),
@@ -82,3 +82,4 @@ private fun RowScope.SummaryChip(
             )
         }
     }
+}

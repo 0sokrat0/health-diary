@@ -26,7 +26,7 @@ fun AdaptiveGrid(
     spacing: Dp = 16.dp,
     state: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     content: LazyStaggeredGridScope.() -> Unit,
-) =
+) {
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Adaptive(MIN_COLUMN_WIDTH),
         modifier = modifier,
@@ -42,6 +42,7 @@ fun AdaptiveGrid(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         content = content,
     )
+}
 
 fun LazyStaggeredGridScope.fullWidthItem(
     content: @Composable LazyStaggeredGridItemScope.() -> Unit

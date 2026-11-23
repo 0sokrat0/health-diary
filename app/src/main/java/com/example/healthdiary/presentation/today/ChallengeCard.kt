@@ -12,7 +12,7 @@ import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.WavyBar
 
 @Composable
-internal fun ChallengeCard(challenge: Challenge, streak: Int) =
+internal fun ChallengeCard(challenge: Challenge, streak: Int) {
     Section("Челлендж дня") {
         Text(
             if (challenge.done) "${challenge.title}: выполнен!" else challenge.title,
@@ -30,6 +30,7 @@ internal fun ChallengeCard(challenge: Challenge, streak: Int) =
             }
         )
     }
+}
 
 private fun daysWord(n: Int): String =
     when {

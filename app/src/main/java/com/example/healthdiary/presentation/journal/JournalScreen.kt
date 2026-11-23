@@ -106,7 +106,7 @@ fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewM
 }
 
 @Composable
-private fun DayRow(day: Day, onClick: () -> Unit) =
+private fun DayRow(day: Day, onClick: () -> Unit) {
     Card(
         Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors =
@@ -132,6 +132,7 @@ private fun DayRow(day: Day, onClick: () -> Unit) =
             if (day.mood > 0) MoodFace(day.mood, selected = false, Modifier.size(40.dp))
         }
     }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

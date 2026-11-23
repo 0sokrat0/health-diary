@@ -53,7 +53,7 @@ private const val MAX_NOTE = 300
 private const val NOTE_SAVE_DELAY_MS = 600L
 
 @Composable
-internal fun WeightCard(weightKg: Float, model: TodayViewModel) =
+internal fun WeightCard(weightKg: Float, model: TodayViewModel) {
     Section("Вес и ИМТ") {
         val lastWeight by model.lastWeightKg.collectAsState()
         val heightCm by model.heightCm.collectAsState()
@@ -122,6 +122,7 @@ internal fun WeightCard(weightKg: Float, model: TodayViewModel) =
             HeightDialog(heightCm, onSave = model::saveHeight, onDismiss = { heightDialog = false })
         }
     }
+}
 
 @Composable
 private fun HeightDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -154,7 +155,7 @@ private fun HeightDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> U
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SymptomsCard(day: Day, model: TodayViewModel) =
+internal fun SymptomsCard(day: Day, model: TodayViewModel) {
     CollapsibleSection("Симптомы и заметка") {
         val selected = day.symptomList()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -179,3 +180,4 @@ internal fun SymptomsCard(day: Day, model: TodayViewModel) =
             minLines = 2,
         )
     }
+}

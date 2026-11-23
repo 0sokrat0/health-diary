@@ -140,7 +140,7 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
 }
 
 @Composable
-private fun ScoreCard(day: Day, delta: Int?) =
+private fun ScoreCard(day: Day, delta: Int?) {
     Section("Индекс дня") {
         val score = healthScore(day)
         Row(
@@ -182,10 +182,11 @@ private fun ScoreCard(day: Day, delta: Int?) =
             }
         }
     }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
+private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) {
     Section("Вода", accent = LocalMetricColors.current.water) {
         val haptic = LocalHapticFeedback.current
         var portion by rememberSaveable { mutableIntStateOf(DEFAULT_WATER_PORTION_ML) }
@@ -256,9 +257,10 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
             }
         }
     }
+}
 
 @Composable
-private fun SleepCard(hours: Float, model: TodayViewModel) =
+private fun SleepCard(hours: Float, model: TodayViewModel) {
     Section("Сон", accent = LocalMetricColors.current.sleep) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -285,9 +287,10 @@ private fun SleepCard(hours: Float, model: TodayViewModel) =
         }
         SleepSlider(hours, model::setSleep)
     }
+}
 
 @Composable
-private fun ActivityCard(day: Day, model: TodayViewModel) =
+private fun ActivityCard(day: Day, model: TodayViewModel) {
     Section("Движение и кофе", accent = LocalMetricColors.current.steps) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -350,9 +353,10 @@ private fun ActivityCard(day: Day, model: TodayViewModel) =
             }
         }
     }
+}
 
 @Composable
-private fun MoodCard(mood: Int, model: TodayViewModel) =
+private fun MoodCard(mood: Int, model: TodayViewModel) {
     Section("Самочувствие") {
         MoodPicker(mood, model::setMood)
         AnimatedContent(
@@ -363,9 +367,11 @@ private fun MoodCard(mood: Int, model: TodayViewModel) =
             Text(it, style = MaterialTheme.typography.titleMedium)
         }
     }
+}
 
 @Composable
-private fun AdviceCard(day: Day) =
+private fun AdviceCard(day: Day) {
     CollapsibleSection("Совет на сегодня") {
         adviceFor(day).forEach { Text("• $it") }
     }
+}
