@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Medication
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.healthdiary.presentation.chat.ChatScreen
 import com.example.healthdiary.presentation.common.BarChart
 import com.example.healthdiary.presentation.common.LocalBottomInset
 import com.example.healthdiary.presentation.journal.JournalScreen
@@ -54,6 +56,7 @@ private enum class Tab(val title: String, val icon: ImageVector) {
     Medicines("Лекарства", Icons.Filled.Medication),
     Journal("Журнал", Icons.Filled.History),
     Stats("Статистика", Icons.Filled.BarChart),
+    Chat("ИИ-коуч", Icons.Filled.AutoAwesome),
 }
 
 private const val WIDE_SCREEN_DP = 600
@@ -126,6 +129,7 @@ fun HealthApp() {
                         Tab.Medicines -> MedicinesScreen()
                         Tab.Journal -> JournalScreen()
                         Tab.Stats -> StatsScreen()
+                        Tab.Chat -> ChatScreen()
                     }
                 }
             }

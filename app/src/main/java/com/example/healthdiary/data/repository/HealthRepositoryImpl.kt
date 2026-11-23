@@ -93,15 +93,7 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
         medicines.intakesSince(LocalDate.now().minusDays(days - 1L).toString())
 
     override suspend fun collectHealth() {
-        val sensorSteps =
-            StepsCollector.read(app)?.let { total ->
-                val key = "stepBase_${LocalDate.now()}"
-                val stored = prefs.getLong(key, -1)
-                val base =
-                    if (stored in 0..total) stored
-                    else total.also { prefs.edit().putLong(key, it).apply() }
-                total - base
-            } ?: 0L
+        val sensorSteps = stepsFromSensor()
         val connect = HealthConnectSync.read(app)
         if (sensorSteps == 0L && connect == null) return
         changeToday {
@@ -114,16 +106,32 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
         }
     }
 
-    override fun cachedInsight(key: String): String? {
-        val (time, text) =
-            (prefs.getString("insight2_$key", null) ?: return null).split('|', limit = 2)
-        return text.takeIf {
-            System.currentTimeMillis() - (time.toLongOrNull() ?: 0) < INSIGHT_TTL_MS
-        }
+    private suspend fun stepsFromSensor(): Long {
+        val total = StepsCollector.read(app) ?: return 0
+        val key = "stepBase_${LocalDate.now()}"
+        val savedBase = prefs.getLong(key, -1)
+        val base =
+            if (savedBase in 0..total) {
+                savedBase
+            } else {
+                prefs.edit().putLong(key, total).apply()
+                total
+            }
+        return total - base
     }
 
-    override fun cacheInsight(key: String, text: String) =
-        prefs.edit().putString("insight2_$key", "${System.currentTimeMillis()}|$text").apply()
+    override fun cachedInsight(key: String): String? {
+        val age = System.currentTimeMillis() - prefs.getLong("insight_time_$key", 0)
+        return if (age < INSIGHT_TTL_MS) prefs.getString("insight_text_$key", null) else null
+    }
+
+    override fun cacheInsight(key: String, text: String) {
+        prefs
+            .edit()
+            .putString("insight_text_$key", text)
+            .putLong("insight_time_$key", System.currentTimeMillis())
+            .apply()
+    }
 
     override suspend fun createReport(days: Int): File =
         ReportPdf.create(app, lastDays(days), allMedicines(), intakes(days), heightCm.value)

@@ -29,6 +29,7 @@ import com.example.healthdiary.domain.usecase.ObserveToday
 import com.example.healthdiary.domain.usecase.ObserveWeek
 import com.example.healthdiary.domain.usecase.SaveDay
 import com.example.healthdiary.domain.usecase.SaveHeight
+import com.example.healthdiary.domain.usecase.SendChatMessage
 import com.example.healthdiary.domain.usecase.SetMedicineTaken
 
 class AppGraph private constructor(app: Application) {
@@ -45,6 +46,7 @@ class AppGraph private constructor(app: Application) {
     val saveHeight = SaveHeight(repository)
     val observeInsight = ObserveInsight(repository)
     val getTodayInsight = GetTodayInsight(repository, advisor)
+    val sendChatMessage = SendChatMessage(repository, advisor)
 
     val observeWeek = ObserveWeek(repository)
     val getWeekInsight = GetWeekInsight(repository, advisor)
