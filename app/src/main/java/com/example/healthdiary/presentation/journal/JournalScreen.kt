@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -20,11 +23,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -164,6 +170,7 @@ private fun DatePickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
     var water by remember { mutableStateOf(day.waterMl.toString()) }
@@ -171,56 +178,69 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
     var coffee by remember { mutableStateOf(day.coffee.toString()) }
     var sleep by remember { mutableFloatStateOf(day.sleepHours) }
     var mood by remember { mutableIntStateOf(day.mood) }
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(prettyDate(day.date)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    water,
-                    { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
-                    label = { Text("Вода, мл") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    steps,
-                    { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
-                    label = { Text("Шаги") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    coffee,
-                    { coffee = it.filter(Char::isDigit).take(2) },
-                    label = { Text("Кофе, чашек") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                )
-                Text("Сон: %.1f ч".format(sleep))
-                SleepSlider(sleep) { sleep = it }
-                Text("Самочувствие")
-                MoodPicker(mood) { mood = it }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onSave(
-                        day.copy(
-                            waterMl = water.toIntOrNull() ?: 0,
-                            sleepHours = sleep,
-                            mood = mood,
-                            steps = steps.toIntOrNull() ?: 0,
-                            coffee = coffee.toIntOrNull() ?: 0,
-                        )
-                    )
-                    onDismiss()
-                }
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .imePadding()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(prettyDate(day.date), style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(
+                water,
+                { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
+                Modifier.fillMaxWidth(),
+                label = { Text("Вода, мл") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                steps,
+                { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
+                Modifier.fillMaxWidth(),
+                label = { Text("Шаги") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                coffee,
+                { coffee = it.filter(Char::isDigit).take(2) },
+                Modifier.fillMaxWidth(),
+                label = { Text("Кофе, чашек") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+            )
+            Text("Сон: %.1f ч".format(sleep))
+            SleepSlider(sleep) { sleep = it }
+            Text("Самочувствие")
+            MoodPicker(mood) { mood = it }
+            Row(
+                Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text("Сохранить")
+                OutlinedButton(onClick = onDismiss, Modifier.weight(1f)) { Text("Отмена") }
+                Button(
+                    onClick = {
+                        onSave(
+                            day.copy(
+                                waterMl = water.toIntOrNull() ?: 0,
+                                sleepHours = sleep,
+                                mood = mood,
+                                steps = steps.toIntOrNull() ?: 0,
+                                coffee = coffee.toIntOrNull() ?: 0,
+                            )
+                        )
+                        onDismiss()
+                    },
+                    Modifier.weight(1f),
+                ) {
+                    Text("Сохранить")
+                }
             }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
-    )
+        }
+    }
 }

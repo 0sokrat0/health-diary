@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
@@ -14,16 +15,23 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -61,6 +69,7 @@ internal enum class TodayItem(val index: Int) {
     Activity(6),
 }
 
+private const val DEFAULT_WATER_PORTION_ML = 250
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
@@ -135,10 +144,12 @@ private fun ScoreCard(day: Day, delta: Int?) =
         }
     }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
     Section("Вода", accent = LocalMetricColors.current.water) {
         val haptic = LocalHapticFeedback.current
+        var portion by rememberSaveable { mutableIntStateOf(DEFAULT_WATER_PORTION_ML) }
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -159,17 +170,28 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
                     Text("из $WATER_GOAL_ML мл", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                WATER_PORTIONS_ML.forEach { ml ->
-                    FilledTonalButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            model.addWater(ml)
-                        }
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(18.dp))
-                        Text("$ml мл", Modifier.padding(start = 4.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    WATER_PORTIONS_ML.forEachIndexed { index, ml ->
+                        SegmentedButton(
+                            selected = ml == portion,
+                            onClick = { portion = ml },
+                            shape =
+                                SegmentedButtonDefaults.itemShape(index, WATER_PORTIONS_ML.size),
+                            icon = {},
+                            label = { Text("$ml") },
+                        )
                     }
+                }
+                FilledTonalButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        model.addWater(portion)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(18.dp))
+                    Text("$portion мл", Modifier.padding(start = 4.dp))
                 }
             }
         }
