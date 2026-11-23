@@ -87,7 +87,7 @@ private fun dayPart(hour: Int) =
 internal fun Hero() {
     val part = dayPart(LocalTime.now().hour)
     val phrase = part.phrases[LocalDate.now().dayOfYear % part.phrases.size]
-    Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(24.dp))) {
+    Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(24.dp))) {
         AsyncImage(
             part.banner,
             contentDescription = null,
@@ -95,12 +95,12 @@ internal fun Hero() {
             modifier = Modifier.matchParentSize(),
         )
         Column(
-            Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 120.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 part.greeting,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
             )
@@ -110,13 +110,19 @@ internal fun Hero() {
                         DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.forLanguageTag("ru"))
                     )
                     .replaceFirstChar { it.uppercase() },
+                style = MaterialTheme.typography.bodyMedium,
                 color = Color.White,
             )
-            Text(phrase, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+            Text(
+                phrase,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                color = Color.White,
+            )
         }
         LottieIcon(
             part.emoji,
-            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(100.dp),
+            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(72.dp),
         )
     }
 }

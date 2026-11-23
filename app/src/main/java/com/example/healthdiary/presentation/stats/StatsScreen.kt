@@ -25,6 +25,7 @@ import com.example.healthdiary.domain.rules.healthScore
 import com.example.healthdiary.domain.rules.weekReport
 import com.example.healthdiary.presentation.common.AdaptiveGrid
 import com.example.healthdiary.presentation.common.BarChart
+import com.example.healthdiary.presentation.common.LocalMetricColors
 import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.TrendChart
 import com.example.healthdiary.presentation.common.fullWidthItem
@@ -44,6 +45,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
     val weekInsight by model.insight.collectAsState()
     val correlations by model.correlations.collectAsState()
     val context = LocalContext.current
+    val metric = LocalMetricColors.current
     val scope = rememberCoroutineScope()
     AdaptiveGrid(modifier) {
         weekInsight?.let { text -> fullWidthItem { Section("Разбор недели от ИИ") { Text(text) } } }
@@ -67,7 +69,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 "Вода за неделю",
                 "мл",
                 week,
-                MaterialTheme.colorScheme.primary,
+                metric.water,
                 WATER_GOAL_ML.toFloat(),
                 WATER_GOAL_ML.toFloat(),
             ) {
@@ -79,7 +81,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 "Сон за неделю",
                 "ч",
                 week,
-                MaterialTheme.colorScheme.tertiary,
+                metric.sleep,
                 SLEEP_CHART_MAX_HOURS,
                 SLEEP_GOAL_HOURS,
             ) {
@@ -91,7 +93,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 "Шаги за неделю",
                 "шагов",
                 week,
-                MaterialTheme.colorScheme.secondary,
+                metric.steps,
                 STEPS_CHART_MAX,
                 STEPS_GOAL.toFloat(),
             ) {
@@ -103,7 +105,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 "Кофе за неделю",
                 "чашек",
                 week,
-                MaterialTheme.colorScheme.error,
+                metric.coffee,
                 COFFEE_CHART_MAX,
             ) {
                 it.coffee.toFloat()

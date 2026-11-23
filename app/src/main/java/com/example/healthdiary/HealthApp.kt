@@ -2,7 +2,11 @@ package com.example.healthdiary
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.History
@@ -46,7 +50,13 @@ fun HealthApp() {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
     val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
     Scaffold(
-        topBar = { TopAppBar(title = { Text(tab.title) }) },
+        topBar = {
+            if (tab == Tab.Today) {
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+            } else {
+                TopAppBar(title = { Text(tab.title) })
+            }
+        },
         bottomBar = {
             if (!wide) {
                 NavigationBar {

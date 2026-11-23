@@ -39,6 +39,7 @@ import com.example.healthdiary.domain.rules.bmi
 import com.example.healthdiary.domain.rules.bmiCategory
 import com.example.healthdiary.domain.rules.normalWeightRange
 import com.example.healthdiary.domain.rules.symptomList
+import com.example.healthdiary.presentation.common.CollapsibleSection
 import com.example.healthdiary.presentation.common.Section
 import kotlinx.coroutines.delay
 
@@ -154,7 +155,7 @@ private fun HeightDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> U
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SymptomsCard(day: Day, model: TodayViewModel) =
-    Section("Симптомы и заметка") {
+    CollapsibleSection("Симптомы и заметка") {
         val selected = day.symptomList()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SYMPTOM_TAGS.forEach { tag ->

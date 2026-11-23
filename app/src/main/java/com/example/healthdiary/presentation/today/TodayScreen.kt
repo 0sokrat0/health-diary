@@ -2,12 +2,12 @@ package com.example.healthdiary.presentation.today
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.Undo
@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -41,6 +42,8 @@ import com.example.healthdiary.domain.rules.healthScore
 import com.example.healthdiary.domain.rules.scoreVerdict
 import com.example.healthdiary.domain.rules.sleepVerdict
 import com.example.healthdiary.presentation.common.AdaptiveGrid
+import com.example.healthdiary.presentation.common.CollapsibleSection
+import com.example.healthdiary.presentation.common.LocalMetricColors
 import com.example.healthdiary.presentation.common.LottieIcon
 import com.example.healthdiary.presentation.common.MOOD_NAMES
 import com.example.healthdiary.presentation.common.MoodPicker
@@ -48,8 +51,16 @@ import com.example.healthdiary.presentation.common.ProgressRing
 import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.SleepSlider
 import com.example.healthdiary.presentation.common.fullWidthItem
+import kotlinx.coroutines.launch
 
 private const val SLEEP_RING_MAX_HOURS = 9f
+
+internal enum class TodayItem(val index: Int) {
+    Water(4),
+    Sleep(5),
+    Activity(6),
+}
+
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
@@ -60,8 +71,13 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     val insight by model.insight.collectAsState()
     val challenge by model.challenge.collectAsState()
     val streak by model.streak.collectAsState()
-    AdaptiveGrid(modifier) {
+    val grid = rememberLazyStaggeredGridState()
+    val scope = rememberCoroutineScope()
+    AdaptiveGrid(modifier, state = grid) {
         fullWidthItem { Hero() }
+        fullWidthItem {
+            SummaryRow(day) { item -> scope.launch { grid.animateScrollToItem(item.index) } }
+        }
         item { ScoreCard(day, scoreDelta) }
         item { ChallengeCard(challenge, streak) }
         item { WaterCard(day.waterMl, lastWaterMl, model) }
@@ -121,7 +137,7 @@ private fun ScoreCard(day: Day, delta: Int?) =
 
 @Composable
 private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
-    Section("Вода") {
+    Section("Вода", accent = LocalMetricColors.current.water) {
         val haptic = LocalHapticFeedback.current
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -129,7 +145,7 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
         ) {
             ProgressRing(
                 water / WATER_GOAL_ML.toFloat(),
-                MaterialTheme.colorScheme.primary,
+                LocalMetricColors.current.water,
                 Modifier.size(150.dp).semantics {
                     contentDescription = "Выпито $water из $WATER_GOAL_ML миллилитров"
                 },
@@ -182,14 +198,14 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) =
 
 @Composable
 private fun SleepCard(hours: Float, model: TodayViewModel) =
-    Section("Сон") {
+    Section("Сон", accent = LocalMetricColors.current.sleep) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ProgressRing(
                 hours / SLEEP_RING_MAX_HOURS,
-                MaterialTheme.colorScheme.tertiary,
+                LocalMetricColors.current.sleep,
                 Modifier.size(110.dp),
             ) {
                 Text(
@@ -211,14 +227,14 @@ private fun SleepCard(hours: Float, model: TodayViewModel) =
 
 @Composable
 private fun ActivityCard(day: Day, model: TodayViewModel) =
-    Section("Движение и кофе") {
+    Section("Движение и кофе", accent = LocalMetricColors.current.steps) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ProgressRing(
                 day.steps / STEPS_GOAL.toFloat(),
-                MaterialTheme.colorScheme.secondary,
+                LocalMetricColors.current.steps,
                 Modifier.size(110.dp).semantics {
                     contentDescription = "Шагов ${day.steps} из $STEPS_GOAL"
                 },
@@ -249,7 +265,11 @@ private fun ActivityCard(day: Day, model: TodayViewModel) =
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.Filled.Coffee, contentDescription = null)
+            Icon(
+                Icons.Filled.Coffee,
+                contentDescription = null,
+                tint = LocalMetricColors.current.coffee,
+            )
             Text(
                 "Кофе: ${day.coffee}",
                 Modifier.weight(1f),
@@ -285,6 +305,6 @@ private fun MoodCard(mood: Int, model: TodayViewModel) =
 
 @Composable
 private fun AdviceCard(day: Day) =
-    Section("Совет на сегодня", Modifier.animateContentSize()) {
+    CollapsibleSection("Совет на сегодня") {
         adviceFor(day).forEach { Text("• $it") }
     }
