@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
+/** Подписи самочувствия; индекс совпадает с оценкой, 0 значит «не отмечено». */
 val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
 
 /** Пять настроений в ряд: выбор одним касанием. */

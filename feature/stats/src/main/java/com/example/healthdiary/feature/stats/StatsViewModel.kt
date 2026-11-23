@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 private const val REPORT_DAYS = 30
 private const val CORRELATION_DAYS = 30
 
+/** Данные экрана статистики: недели, ответы ИИ и PDF-отчёт для врача. */
 class StatsViewModel(private val app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
 

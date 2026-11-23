@@ -48,4 +48,5 @@ fun bmiCategory(bmi: Float) = when {
 /** Теги симптомов для быстрого выбора. */
 val SYMPTOM_TAGS = listOf("Голова", "Усталость", "Спина", "Живот", "Горло", "Насморк", "Давление")
 
+/** Выбранные теги симптомов дня. */
 fun Day.symptomList(): List<String> = symptoms.split(',').filter { it.isNotBlank() }

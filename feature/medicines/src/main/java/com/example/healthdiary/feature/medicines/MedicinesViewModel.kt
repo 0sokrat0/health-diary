@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 /** Лекарство и отметка, принято ли оно сегодня. */
 data class MedicineRow(val medicine: Medicine, val taken: Boolean)
 
+/** Данные экрана лекарств: список, отметки приёма и расписание напоминаний. */
 class MedicinesViewModel(private val app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
 

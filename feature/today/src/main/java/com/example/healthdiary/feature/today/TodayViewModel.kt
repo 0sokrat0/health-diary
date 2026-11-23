@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 
+/** Данные экрана «Сегодня»: запись дня, индекс, вес и расшифровка ИИ. */
 class TodayViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
     private val _lastWaterMl = MutableStateFlow(0)

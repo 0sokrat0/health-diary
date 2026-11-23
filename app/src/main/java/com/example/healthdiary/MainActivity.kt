@@ -62,6 +62,7 @@ import com.example.healthdiary.feature.stats.StatsScreen
 import com.example.healthdiary.feature.today.TodayScreen
 import kotlinx.coroutines.launch
 
+/** Единственная активность: приветствие, нижняя навигация и запрос разрешений. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

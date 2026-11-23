@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Данные журнала: все дни и правка любого из них. */
 class JournalViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = HealthRepository.get(app)
 

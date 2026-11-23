@@ -1,5 +1,6 @@
 package com.example.healthdiary.core.data
 
+/** Один день одной строкой для запроса к нейросети; пустые поля пропускаются. */
 internal fun Day.describe() = buildString {
     append("$date: вода $waterMl мл, сон $sleepHours ч, шаги $steps, кофе $coffee чашек, самочувствие ${if (mood == 0) "не отмечено" else "$mood из 5"}")
     if (pulse > 0) append(", пульс $pulse")
