@@ -23,15 +23,17 @@ import com.example.healthdiary.controller.common.Section
 import com.example.healthdiary.controller.common.TrendChart
 import com.example.healthdiary.controller.common.fullWidthItem
 import com.example.healthdiary.entity.Day
+import com.example.healthdiary.entity.MOOD_LEVELS
 import com.example.healthdiary.entity.SLEEP_GOAL_HOURS
+import com.example.healthdiary.entity.SLEEP_MAX_HOURS
 import com.example.healthdiary.entity.STEPS_GOAL
 import com.example.healthdiary.entity.WATER_GOAL_ML
 import com.example.healthdiary.entity.healthScore
 import com.example.healthdiary.usecase.weekReport
 import kotlinx.coroutines.launch
 
-private const val SLEEP_CHART_MAX_HOURS = 12f
-private const val MOOD_MAX = 5f
+private const val SLEEP_CHART_MAX_HOURS = SLEEP_MAX_HOURS.toFloat()
+private const val MOOD_MAX = MOOD_LEVELS.toFloat()
 private const val SCORE_MAX = 100f
 private const val GOOD_SCORE = 80f
 private const val PULSE_CHART_MAX = 120f
@@ -73,7 +75,7 @@ private fun chartSpecs(): List<ChartSpec> {
         ChartSpec("Кофе за неделю", "чашек", metric.coffee, COFFEE_CHART_MAX) {
             it.coffee.toFloat()
         },
-        ChartSpec("Самочувствие за неделю", "из 5", colors.secondary, MOOD_MAX) {
+        ChartSpec("Самочувствие за неделю", "из $MOOD_LEVELS", colors.secondary, MOOD_MAX) {
             it.mood.toFloat()
         },
     )

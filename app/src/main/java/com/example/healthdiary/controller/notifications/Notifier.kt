@@ -11,6 +11,8 @@ import com.example.healthdiary.entity.NotificationKind
 
 private const val APP_TITLE = "Дневник воды и сна"
 private const val ID_STEP = 100
+private val WATER_PORTIONS_ML = listOf(250, 500)
+private val MOOD_ANSWERS = listOf("Плохо" to 1, "Нормально" to 3, "Отлично" to 5)
 
 object Notifier {
     private fun id(kind: NotificationKind, key: Int = 0) = kind.ordinal + 1 + key * ID_STEP
@@ -55,29 +57,26 @@ object Notifier {
     ): List<Notification.Action> =
         when (kind) {
             NotificationKind.WATER ->
-                listOf(250, 500).map { action(context, kind, "+$it мл", ActionReceiver.WATER, it) }
+                WATER_PORTIONS_ML.map { action(context, "+$it мл", ActionType.WATER, it) }
             NotificationKind.MOOD ->
-                listOf("Плохо" to 1, "Нормально" to 3, "Отлично" to 5).map { (label, level) ->
-                    action(context, kind, label, ActionReceiver.MOOD, level)
+                MOOD_ANSWERS.map { (label, level) ->
+                    action(context, label, ActionType.MOOD, level)
                 }
-            NotificationKind.MEDICINE ->
-                listOf(action(context, kind, "Принял", ActionReceiver.MED, key))
+            NotificationKind.MEDICINE -> listOf(action(context, "Принял", ActionType.MEDICINE, key))
             else -> emptyList()
         }
 
     private fun action(
         context: Context,
-        kind: NotificationKind,
         label: String,
-        type: String,
+        type: ActionType,
         value: Int,
     ): Notification.Action {
         val intent =
             Intent(context, ActionReceiver::class.java)
-                .setAction("$type:$value")
-                .putExtra(ActionReceiver.TYPE, type)
+                .setAction("${type.name}:$value")
+                .putExtra(ActionReceiver.TYPE, type.name)
                 .putExtra(ActionReceiver.VALUE, value)
-                .putExtra(ActionReceiver.KIND, kind.name)
         val pending =
             PendingIntent.getBroadcast(
                 context,

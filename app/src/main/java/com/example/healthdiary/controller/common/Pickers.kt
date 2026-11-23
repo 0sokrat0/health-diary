@@ -20,13 +20,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.healthdiary.entity.MOOD_LEVELS
+import com.example.healthdiary.entity.SLEEP_MAX_HOURS
 
 val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
 
 @Composable
 fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-        (1..5).forEach { level ->
+        (1..MOOD_LEVELS).forEach { level ->
             Box(
                 Modifier.size(52.dp)
                     .clip(CircleShape)
@@ -36,7 +38,8 @@ fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) {
                         onClick = { onSelect(level) },
                     )
                     .semantics {
-                        contentDescription = "Самочувствие $level из 5, ${MOOD_NAMES[level]}"
+                        contentDescription =
+                            "Самочувствие $level из $MOOD_LEVELS, ${MOOD_NAMES[level]}"
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -51,8 +54,8 @@ fun SleepSlider(hours: Float, onChange: (Float) -> Unit) {
     Slider(
         value = hours,
         onValueChange = onChange,
-        valueRange = 0f..12f,
-        steps = 23,
+        valueRange = 0f..SLEEP_MAX_HOURS.toFloat(),
+        steps = SLEEP_MAX_HOURS * 2 - 1,
         modifier = Modifier.semantics { contentDescription = "Сон, часов" },
     )
 }
