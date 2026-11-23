@@ -21,9 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.healthdiary.core.ui.LottieIcon
-import com.example.healthdiary.core.ui.MoodFace
-import com.example.healthdiary.core.ui.R
+import com.example.healthdiary.presentation.common.LottieIcon
+import com.example.healthdiary.presentation.common.MoodFace
 import kotlinx.coroutines.launch
 
 private class OnboardingPage(

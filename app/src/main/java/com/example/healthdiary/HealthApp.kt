@@ -21,10 +21,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.healthdiary.feature.journal.JournalScreen
-import com.example.healthdiary.feature.medicines.MedicinesScreen
-import com.example.healthdiary.feature.stats.StatsScreen
-import com.example.healthdiary.feature.today.TodayScreen
+import com.example.healthdiary.presentation.common.BarChart
+import com.example.healthdiary.presentation.journal.JournalScreen
+import com.example.healthdiary.presentation.medicines.MedicinesScreen
+import com.example.healthdiary.presentation.stats.StatsScreen
+import com.example.healthdiary.presentation.today.TodayScreen
 
 private enum class Tab(val title: String, val icon: ImageVector) {
     Today("Сегодня", Icons.Filled.WaterDrop),
