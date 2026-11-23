@@ -30,6 +30,12 @@ fun scoreVerdict(score: Int) = when {
 /** Индекс массы тела; 0, если вес или рост не заданы. */
 fun bmi(weightKg: Float, heightCm: Int): Float = if (weightKg <= 0f || heightCm <= 0) 0f else weightKg / ((heightCm / 100f) * (heightCm / 100f))
 
+/** Диапазон нормального веса для роста: ИМТ от 18,5 до 25. */
+fun normalWeightRange(heightCm: Int): ClosedFloatingPointRange<Float> {
+    val squared = (heightCm / 100f) * (heightCm / 100f)
+    return 18.5f * squared..25f * squared
+}
+
 /** Категория ИМТ по шкале ВОЗ для взрослых. */
 fun bmiCategory(bmi: Float) = when {
     bmi == 0f -> "нет данных"

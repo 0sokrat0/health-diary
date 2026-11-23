@@ -26,6 +26,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -61,6 +62,7 @@ import com.example.healthdiary.core.data.SYMPTOM_TAGS
 import com.example.healthdiary.core.data.adviceFor
 import com.example.healthdiary.core.data.bmi
 import com.example.healthdiary.core.data.bmiCategory
+import com.example.healthdiary.core.data.normalWeightRange
 import com.example.healthdiary.core.data.healthScore
 import com.example.healthdiary.core.data.scoreVerdict
 import com.example.healthdiary.core.data.symptomList
@@ -79,6 +81,9 @@ import java.util.Locale
 
 private const val SLEEP_RING_MAX_HOURS = 9f
 private const val WEIGHT_STEP_KG = 0.5f
+private const val START_WEIGHT_KG = 70f
+private const val BMI_SCALE_MIN = 15f
+private const val BMI_SCALE_MAX = 40f
 private const val MIN_HEIGHT_CM = 100
 private const val MAX_HEIGHT_CM = 250
 private const val MAX_NOTE = 300
@@ -257,14 +262,25 @@ private fun WeightCard(weightKg: Float, model: TodayViewModel) = Section("Вес
     val heightCm by model.heightCm.collectAsState()
     var heightDialog by remember { mutableStateOf(false) }
     val weight = if (weightKg > 0f) weightKg else lastWeight
+    val index = bmi(weight, heightCm)
+    val base = if (weight > 0f) weight else START_WEIGHT_KG
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text(if (weightKg > 0f) "%.1f кг".format(weight) else "не отмечен", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            val index = bmi(weightKg, heightCm)
-            Text(if (index > 0f) "ИМТ %.1f: ${bmiCategory(index)}".format(index) else "Укажите рост, чтобы увидеть ИМТ", style = MaterialTheme.typography.bodySmall)
+            Text(if (weight > 0f) "%.1f кг".format(weight) else "вес не отмечен", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(if (weightKg > 0f || weight == 0f) "сегодня" else "последняя запись", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        FilledTonalIconButton(onClick = { model.setWeight(weight - WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Уменьшить вес" }) { Icon(Icons.Filled.Remove, contentDescription = null) }
-        FilledTonalIconButton(onClick = { model.setWeight(weight + WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Увеличить вес" }) { Icon(Icons.Filled.Add, contentDescription = null) }
+        FilledTonalIconButton(onClick = { model.setWeight(base - WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Уменьшить вес" }) { Icon(Icons.Filled.Remove, contentDescription = null) }
+        FilledTonalIconButton(onClick = { model.setWeight(base + WEIGHT_STEP_KG) }, modifier = Modifier.semantics { contentDescription = "Увеличить вес" }) { Icon(Icons.Filled.Add, contentDescription = null) }
+    }
+    when {
+        heightCm == 0 -> Text("Укажите рост, чтобы увидеть ИМТ", style = MaterialTheme.typography.bodyMedium)
+        index == 0f -> Text("Отметьте вес, чтобы увидеть ИМТ", style = MaterialTheme.typography.bodyMedium)
+        else -> {
+            Text("ИМТ %.1f: ${bmiCategory(index)}".format(index), style = MaterialTheme.typography.titleMedium)
+            LinearProgressIndicator(progress = { ((index - BMI_SCALE_MIN) / (BMI_SCALE_MAX - BMI_SCALE_MIN)).coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
+            val normal = normalWeightRange(heightCm)
+            Text("Норма для роста $heightCm см: %.0f–%.0f кг".format(normal.start, normal.endInclusive), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
     TextButton(onClick = { heightDialog = true }) { Text(if (heightCm > 0) "Рост: $heightCm см" else "Указать рост") }
     if (heightDialog) HeightDialog(heightCm, onSave = model::saveHeight, onDismiss = { heightDialog = false })

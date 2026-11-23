@@ -22,6 +22,8 @@ class ScoreTest {
         assertEquals(22.5f, bmi(72.9f, 180), 0.05f)
         assertEquals("норма", bmiCategory(22.5f))
         assertEquals("нет данных", bmiCategory(bmi(0f, 180)))
+        assertEquals(59.9f, normalWeightRange(180).start, 0.05f)
+        assertEquals(81f, normalWeightRange(180).endInclusive, 0.05f)
     }
 
     @Test

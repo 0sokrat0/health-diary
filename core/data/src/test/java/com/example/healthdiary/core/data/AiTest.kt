@@ -25,7 +25,8 @@ class AiTest {
     @Test
     fun `prompts contain the numbers the model must see`() {
         val day = Day("2026-11-23", 1250, 4.5f, 3)
-        assertTrue("1250" in todayPrompt(day) && "4.5" in todayPrompt(day))
+        assertTrue("1250" in todayPrompt(day, 0f) && "4.5" in todayPrompt(day, 0f))
+        assertTrue("норма" in todayPrompt(day, 22.5f) && "ИМТ" !in todayPrompt(day, 0f))
         assertTrue("2026-11-23" in weekPrompt(listOf(day)))
     }
 
