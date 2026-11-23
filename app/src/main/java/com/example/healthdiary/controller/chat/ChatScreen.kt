@@ -33,7 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,11 +44,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.controller.common.LocalBottomInset
+import com.example.healthdiary.controller.common.markdown
 import com.example.healthdiary.entity.ChatMessage
+import kotlinx.coroutines.delay
 
 private val BUBBLE_MAX_WIDTH = 300.dp
 private val BUBBLE_CORNER = 20.dp
 private val BUBBLE_TAIL_CORNER = 4.dp
+private const val TYPING_STEP = 3
+private const val TYPING_DELAY_MS = 16L
 
 @Composable
 fun ChatScreen(
@@ -71,7 +77,7 @@ fun ChatScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (messages.isEmpty()) item { Intro(suggestions, onPick = model::send) }
-            items(messages) { Bubble(it) }
+            items(messages) { Bubble(it, onTyped = model::markTyped) }
             if (thinking) item { Bubble(ChatMessage("Думаю...", fromUser = false)) }
         }
         MessageInput(enabled = !thinking, onSend = model::send)
@@ -89,7 +95,7 @@ private fun Intro(suggestions: List<String>, onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun Bubble(message: ChatMessage) {
+private fun Bubble(message: ChatMessage, onTyped: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     val background =
         when {
@@ -109,9 +115,24 @@ private fun Bubble(message: ChatMessage) {
             shape = shape,
             modifier = Modifier.widthIn(max = BUBBLE_MAX_WIDTH),
         ) {
-            Text(message.text, Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
+            val visible = typedPrefix(message, onTyped)
+            Text(markdown(visible), Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
         }
     }
+}
+
+@Composable
+private fun typedPrefix(message: ChatMessage, onTyped: () -> Unit): String {
+    var length by remember { mutableIntStateOf(if (message.animate) 0 else message.text.length) }
+    LaunchedEffect(message.animate) {
+        if (!message.animate) return@LaunchedEffect
+        while (length < message.text.length) {
+            length = minOf(length + TYPING_STEP, message.text.length)
+            delay(TYPING_DELAY_MS)
+        }
+        onTyped()
+    }
+    return message.text.take(length)
 }
 
 private fun alignmentOf(message: ChatMessage) =

@@ -47,7 +47,9 @@ class ChatViewModel(private val coach: CoachUseCase, diary: DiaryUseCase) : View
         }
     }
 
-    private fun reply(text: String) = ChatMessage(text, fromUser = false)
+    fun markTyped() = _messages.update { list -> list.map { it.copy(animate = false) } }
+
+    private fun reply(text: String) = ChatMessage(text, fromUser = false, animate = true)
 
     private fun errorReply() = ChatMessage(ERROR_TEXT, fromUser = false, isError = true)
 
