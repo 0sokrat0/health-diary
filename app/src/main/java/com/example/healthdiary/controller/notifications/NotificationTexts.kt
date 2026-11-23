@@ -1,6 +1,6 @@
 package com.example.healthdiary.controller.notifications
 
-import com.example.healthdiary.app.AppGraph
+import com.example.healthdiary.app.HealthDiaryApp
 import com.example.healthdiary.app.graph
 import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.NotificationKind
@@ -11,7 +11,7 @@ import java.time.LocalTime
 
 private val WATER_HOURS = 9..21
 
-suspend fun textFor(kind: NotificationKind, graph: AppGraph): String? {
+suspend fun textFor(kind: NotificationKind, graph: HealthDiaryApp): String? {
     val today = graph.diary.today()
     return when (kind) {
         NotificationKind.WATER -> {

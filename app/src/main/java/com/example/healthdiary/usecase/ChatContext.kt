@@ -13,7 +13,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val TREND_DAYS = 3
 private const val EVENING_HOUR = 18
 private const val MORNING_HOUR = 12
 
@@ -43,7 +42,6 @@ fun chatContext(snapshot: ChatSnapshot): String {
             "Записи по дням:\n" +
                 snapshot.days.joinToString("\n") { "${it.describe()}, индекс ${healthScore(it)}" },
             averagesSection(snapshot.days),
-            sleepTrendSection(snapshot.days),
             medicinesSection(snapshot.medicines),
         )
         .joinToString("\n")
@@ -88,15 +86,6 @@ private fun averagesSection(days: List<Day>): String {
     val weakest = weakestMetric(days)?.label ?: "не определено"
     return "Средние за ${days.size} дн.: вода $water мл, сон ${"%.1f".format(sleep)} ч, " +
         "шаги $steps. Слабее всего относительно нормы: $weakest."
-}
-
-private fun sleepTrendSection(days: List<Day>): String? {
-    val sleeping = days.filter { it.sleepHours > 0f }
-    if (sleeping.size <= TREND_DAYS) return null
-    val recent = sleeping.takeLast(TREND_DAYS).map { it.sleepHours }.average()
-    val before = sleeping.dropLast(TREND_DAYS).map { it.sleepHours }.average()
-    return "Сон: последние $TREND_DAYS записи в среднем ${"%.1f".format(recent)} ч, " +
-        "до этого ${"%.1f".format(before)} ч."
 }
 
 private fun medicinesSection(rows: List<MedicineRow>): String? {

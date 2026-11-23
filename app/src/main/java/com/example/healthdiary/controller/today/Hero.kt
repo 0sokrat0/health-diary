@@ -1,5 +1,6 @@
 package com.example.healthdiary.controller.today
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.example.healthdiary.R
 import com.example.healthdiary.controller.common.LottieIcon
 import java.time.LocalDate
@@ -66,8 +67,8 @@ private fun dayPart(hour: Int) =
 internal fun Hero() {
     val part = dayPart(LocalTime.now().hour)
     Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(24.dp))) {
-        AsyncImage(
-            part.banner,
+        Image(
+            painterResource(part.banner),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.matchParentSize(),

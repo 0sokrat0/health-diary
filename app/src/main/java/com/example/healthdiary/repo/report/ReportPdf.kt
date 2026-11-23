@@ -27,8 +27,6 @@ private const val FOOTER_Y = PAGE_HEIGHT - 20f
 private const val ROW_HEIGHT = 16f
 private const val SECTION_GAP = 8f
 private const val TITLE_GAP = 20f
-private const val CHART_HEIGHT = 60f
-private const val CHART_GAP = CHART_HEIGHT + 22f
 private const val MAX_NOTE_CHARS = 90
 private const val MAX_CELL_CHARS = 12
 private const val MAX_SYMPTOMS_CHARS = 38
@@ -61,7 +59,6 @@ object ReportPdf {
             ReportWriter(document).apply {
                 summary(days, heightCm)
                 medicines(medicines, intakes, days.size)
-                charts(days)
                 table(days)
                 notes(days)
                 finish()
@@ -133,21 +130,6 @@ private class ReportWriter(private val document: PdfDocument) {
         gap()
     }
 
-    fun charts(days: List<Day>) {
-        line("Графики", bold)
-        val charts =
-            listOf(
-                Triple("Вода, мл", days.map { it.waterMl.toFloat() }, WATER_GOAL_ML.toFloat()),
-                Triple("Сон, ч", days.map { it.sleepHours }, SLEEP_GOAL_HOURS),
-                Triple("Шаги", days.map { it.steps.toFloat() }, STEPS_GOAL.toFloat()),
-            )
-        charts.forEach { (name, values, goal) ->
-            if (y > BOTTOM_LIMIT - CHART_HEIGHT - ROW_HEIGHT) nextPage()
-            drawChart(name, values, goal)
-            y += CHART_GAP
-        }
-    }
-
     fun table(days: List<Day>) {
         line("По дням", bold)
         row(COLUMNS.map { it.first }, bold)
@@ -216,32 +198,6 @@ private class ReportWriter(private val document: PdfDocument) {
         val index = bmi(weightKg, heightCm)
         val bmiPart = if (index > 0f) ", ИМТ ${index.oneDecimal()} (${bmiCategory(index)})" else ""
         return "Вес: ${weightKg.oneDecimal()} кг$bmiPart"
-    }
-
-    private fun drawChart(name: String, values: List<Float>, goal: Float) {
-        canvas.drawText(name, MARGIN, y + 10f, text)
-        val width = PAGE_WIDTH - 2 * MARGIN
-        val max = maxOf(values.maxOrNull() ?: 0f, goal) * 1.1f
-        val bar = if (values.isEmpty()) 0f else width / values.size
-        val fill = Paint().apply { color = Color.rgb(3, 105, 161) }
-        val chartTop = y + 14f
-        values.forEachIndexed { i, v ->
-            val h = if (max == 0f) 0f else CHART_HEIGHT * v / max
-            canvas.drawRect(
-                MARGIN + i * bar + 1f,
-                chartTop + CHART_HEIGHT - h,
-                MARGIN + (i + 1) * bar - 1f,
-                chartTop + CHART_HEIGHT,
-                fill,
-            )
-        }
-        val goalY = chartTop + CHART_HEIGHT - CHART_HEIGHT * goal / max
-        val dash =
-            Paint().apply {
-                color = Color.GRAY
-                strokeWidth = 0.7f
-            }
-        canvas.drawLine(MARGIN, goalY, MARGIN + width, goalY, dash)
     }
 
     private fun average(values: List<Float>): Float =

@@ -53,6 +53,7 @@ import com.example.healthdiary.controller.common.ProgressRing
 import com.example.healthdiary.controller.common.Section
 import com.example.healthdiary.controller.common.SleepSlider
 import com.example.healthdiary.controller.common.fullWidthItem
+import com.example.healthdiary.controller.common.markdown
 import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.STEPS_GOAL
 import com.example.healthdiary.entity.WATER_GOAL_ML
@@ -101,7 +102,9 @@ fun TodayScreen(
             item { WeightCard(day.weightKg, model) }
             item { SymptomsCard(day, model) }
             item { AdviceCard(day) }
-            insight?.let { text -> fullWidthItem { Section("Расшифровка от ИИ") { Text(text) } } }
+            insight?.let { text ->
+                fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(text)) } }
+            }
         }
         WaterCelebration(day.waterMl)
     }

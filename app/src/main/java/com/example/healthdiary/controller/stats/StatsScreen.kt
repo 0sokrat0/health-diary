@@ -22,6 +22,7 @@ import com.example.healthdiary.controller.common.LocalMetricColors
 import com.example.healthdiary.controller.common.Section
 import com.example.healthdiary.controller.common.TrendChart
 import com.example.healthdiary.controller.common.fullWidthItem
+import com.example.healthdiary.controller.common.markdown
 import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.MOOD_LEVELS
 import com.example.healthdiary.entity.SLEEP_GOAL_HOURS
@@ -102,9 +103,11 @@ fun StatsScreen(
             it.pulse.toFloat()
         }
     AdaptiveGrid(modifier) {
-        weekInsight?.let { text -> fullWidthItem { Section("Разбор недели от ИИ") { Text(text) } } }
+        weekInsight?.let { text ->
+            fullWidthItem { Section("Разбор недели от ИИ") { Text(markdown(text)) } }
+        }
         correlations?.let { text ->
-            fullWidthItem { Section("Что влияет на самочувствие") { Text(text) } }
+            fullWidthItem { Section("Что влияет на самочувствие") { Text(markdown(text)) } }
         }
         charts.forEach { item { BarChart(it, week) } }
         if (week.any { it.weightKg > 0f }) {
