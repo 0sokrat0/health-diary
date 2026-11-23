@@ -131,16 +131,13 @@ fun BarChart(
                 )
             }
         }
-        Text(
-            when {
-                selected >= 0 ->
-                    "${shortDate(week[selected].date)}: ${format(value(week[selected]))} $unit"
-                goal != null -> "Нажмите на столбик, чтобы увидеть день. Пунктир: норма."
-                else -> "Нажмите на столбик, чтобы увидеть день."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = hint,
-        )
+        if (selected >= 0) {
+            Text(
+                "${shortDate(week[selected].date)}: ${format(value(week[selected]))} $unit",
+                style = MaterialTheme.typography.bodySmall,
+                color = hint,
+            )
+        }
     }
 }
 

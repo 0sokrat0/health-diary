@@ -59,5 +59,8 @@ interface HealthRepository {
 
     suspend fun week(): List<Day> = days.first().reversed()
 
+    suspend fun lastWeightKg(): Float =
+        history.first().firstOrNull { it.weightKg > 0f }?.weightKg ?: 0f
+
     suspend fun lastDays(days: Int): List<Day> = history.first().take(days).reversed()
 }

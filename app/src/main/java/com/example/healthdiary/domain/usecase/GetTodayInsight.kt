@@ -4,7 +4,6 @@ import com.example.healthdiary.domain.repository.AiAdvisor
 import com.example.healthdiary.domain.repository.HealthRepository
 import com.example.healthdiary.domain.rules.bmi
 import com.example.healthdiary.domain.rules.todayPrompt
-import kotlinx.coroutines.flow.first
 
 class GetTodayInsight(
     private val repository: HealthRepository,
@@ -12,12 +11,14 @@ class GetTodayInsight(
 ) {
     suspend operator fun invoke(): String {
         val day = repository.today()
-        val weight =
-            if (day.weightKg > 0f) {
-                day.weightKg
-            } else {
-                repository.history.first().firstOrNull { it.weightKg > 0f }?.weightKg ?: 0f
-            }
-        return advisor.ask(todayPrompt(day, bmi(weight, repository.heightCm.value)))
+        return advisor.ask(
+            todayPrompt(
+                day,
+                bmi(
+                    day.weightKg.takeIf { it > 0f } ?: repository.lastWeightKg(),
+                    repository.heightCm.value,
+                ),
+            )
+        )
     }
 }

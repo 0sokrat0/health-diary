@@ -43,15 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.domain.model.ChatMessage
 import com.example.healthdiary.presentation.common.LocalBottomInset
-import com.example.healthdiary.presentation.common.Section
 
-private val SUGGESTIONS =
-    listOf(
-        "Как улучшить сон?",
-        "Хватает ли мне воды?",
-        "Почему низкое самочувствие?",
-        "Что сделать сегодня вечером?",
-    )
 private val BUBBLE_MAX_WIDTH = 300.dp
 private val BUBBLE_CORNER = 20.dp
 private val BUBBLE_TAIL_CORNER = 4.dp
@@ -60,6 +52,7 @@ private val BUBBLE_TAIL_CORNER = 4.dp
 fun ChatScreen(modifier: Modifier = Modifier, model: ChatViewModel = viewModel()) {
     val messages by model.messages.collectAsState()
     val thinking by model.thinking.collectAsState()
+    val suggestions by model.suggestions.collectAsState()
     val listState = rememberLazyListState()
     val itemCount = messages.size + if (thinking) 1 else 0
 
@@ -74,7 +67,7 @@ fun ChatScreen(modifier: Modifier = Modifier, model: ChatViewModel = viewModel()
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (messages.isEmpty()) item { Intro(onPick = model::send) }
+            if (messages.isEmpty()) item { Intro(suggestions, onPick = model::send) }
             items(messages) { Bubble(it) }
             if (thinking) item { Bubble(ChatMessage("Думаю...", fromUser = false)) }
         }
@@ -84,19 +77,11 @@ fun ChatScreen(modifier: Modifier = Modifier, model: ChatViewModel = viewModel()
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Intro(onPick: (String) -> Unit) {
-    Section("ИИ-коуч") {
-        Text("Спросите про сон, воду, шаги или самочувствие. Отвечаю по вашим записям за неделю.")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SUGGESTIONS.forEach { question ->
-                AssistChip(onClick = { onPick(question) }, label = { Text(question) })
-            }
+private fun Intro(suggestions: List<String>, onPick: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        suggestions.forEach { question ->
+            AssistChip(onClick = { onPick(question) }, label = { Text(question) })
         }
-        Text(
-            "Это не медицинский совет.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

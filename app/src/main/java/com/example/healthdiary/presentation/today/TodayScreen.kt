@@ -168,16 +168,11 @@ private fun ScoreCard(day: Day, delta: Int?) {
                 }
                 Text(
                     when {
-                        delta == null -> "Вчера записей не было, сравнить не с чем."
+                        delta == null -> "Вчера записей не было."
                         delta > 0 -> "На $delta выше, чем вчера."
                         delta < 0 -> "На ${-delta} ниже, чем вчера."
                         else -> "Как вчера."
                     }
-                )
-                Text(
-                    "Вода, сон, шаги и самочувствие, лишний кофе снижает.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

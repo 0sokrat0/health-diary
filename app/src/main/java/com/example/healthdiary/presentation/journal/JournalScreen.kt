@@ -84,7 +84,7 @@ fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewM
         if (history.isEmpty()) {
             fullWidthItem {
                 Text(
-                    "Записей пока нет: отметьте день на вкладке «Сегодня» или добавьте прошлый.",
+                    "Записей пока нет.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

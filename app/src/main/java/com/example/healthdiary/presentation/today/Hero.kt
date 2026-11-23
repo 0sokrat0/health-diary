@@ -31,47 +31,26 @@ private enum class DayPart(
     val greeting: String,
     val banner: Int,
     val emoji: Int,
-    val phrases: List<String>,
 ) {
     NIGHT(
         "Доброй ночи",
         R.drawable.banner_night,
         R.raw.emoji_moon,
-        listOf(
-            "Сон важнее всего: телефон лучше отложить.",
-            "Ночью организм восстанавливается, дайте ему поспать.",
-            "Стакан воды и в постель, остальное подождёт.",
-        ),
     ),
     MORNING(
         "Доброе утро",
         R.drawable.banner_morning,
         R.raw.emoji_sunrise,
-        listOf(
-            "Начните день со стакана воды.",
-            "Оцените, как вы выспались, ползунок ниже.",
-            "Утренняя прогулка поможет проснуться.",
-        ),
     ),
     DAY(
         "Добрый день",
         R.drawable.banner_day,
         R.raw.emoji_sun,
-        listOf(
-            "Пейте воду по глотку, не откладывая на вечер.",
-            "Встаньте и пройдитесь: шагомер уже считает.",
-            "Кофе лучше запивать стаканом воды.",
-        ),
     ),
     EVENING(
         "Добрый вечер",
         R.drawable.banner_evening,
         R.raw.emoji_sunset,
-        listOf(
-            "Подведите итоги дня: вода, шаги, самочувствие.",
-            "Не пейте много воды перед сном, но норму закройте.",
-            "Вечерний свет и без экранов готовят ко сну.",
-        ),
     ),
 }
 
@@ -86,7 +65,6 @@ private fun dayPart(hour: Int) =
 @Composable
 internal fun Hero() {
     val part = dayPart(LocalTime.now().hour)
-    val phrase = part.phrases[LocalDate.now().dayOfYear % part.phrases.size]
     Box(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(24.dp))) {
         AsyncImage(
             part.banner,
@@ -111,12 +89,6 @@ internal fun Hero() {
                     )
                     .replaceFirstChar { it.uppercase() },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White,
-            )
-            Text(
-                phrase,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 2,
                 color = Color.White,
             )
         }

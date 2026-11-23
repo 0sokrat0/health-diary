@@ -53,8 +53,7 @@ fun MedicinesScreen(modifier: Modifier = Modifier, model: MedicinesViewModel = v
         if (rows.isEmpty()) {
             fullWidthItem {
                 Text(
-                    "Добавьте лекарство или витамин: в назначенное время " +
-                        "придёт напоминание с кнопкой «Принял».",
+                    "Лекарств пока нет.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

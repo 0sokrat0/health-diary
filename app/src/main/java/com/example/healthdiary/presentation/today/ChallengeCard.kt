@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import com.example.healthdiary.domain.rules.Challenge
-import com.example.healthdiary.domain.rules.STREAK_MIN_SCORE
 import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.WavyBar
 
@@ -22,13 +21,7 @@ internal fun ChallengeCard(challenge: Challenge, streak: Int) {
         )
         WavyBar(challenge.progress, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth())
         Text(challenge.hint, style = MaterialTheme.typography.bodySmall)
-        Text(
-            if (streak > 0) {
-                "Серия: $streak ${daysWord(streak)} подряд с индексом от $STREAK_MIN_SCORE."
-            } else {
-                "Серии пока нет: наберите индекс от $STREAK_MIN_SCORE, чтобы начать."
-            }
-        )
+        if (streak > 0) Text("Серия: $streak ${daysWord(streak)} подряд")
     }
 }
 
