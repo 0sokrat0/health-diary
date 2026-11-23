@@ -1,0 +1,40 @@
+package com.example.healthdiary.feature.today
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import com.example.healthdiary.core.data.Challenge
+import com.example.healthdiary.core.data.STREAK_MIN_SCORE
+import com.example.healthdiary.core.ui.Section
+
+@Composable
+internal fun ChallengeCard(challenge: Challenge, streak: Int) =
+    Section("Челлендж дня") {
+        Text(
+            if (challenge.done) "${challenge.title}: выполнен!" else challenge.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        LinearProgressIndicator(progress = { challenge.progress }, Modifier.fillMaxWidth())
+        Text(challenge.hint, style = MaterialTheme.typography.bodySmall)
+        Text(
+            if (streak > 0) {
+                "Серия: $streak ${daysWord(streak)} подряд с индексом от $STREAK_MIN_SCORE."
+            } else {
+                "Серии пока нет: наберите индекс от $STREAK_MIN_SCORE, чтобы начать."
+            }
+        )
+    }
+
+private fun daysWord(n: Int): String =
+    when {
+        n % 100 in 11..14 -> "дней"
+        n % 10 == 1 -> "день"
+        n % 10 in 2..4 -> "дня"
+        else -> "дней"
+    }

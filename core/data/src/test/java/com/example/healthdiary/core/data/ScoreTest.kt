@@ -35,3 +35,21 @@ class ScoreTest {
         assertEquals(emptyList<String>(), Day("2026-11-23").symptomList())
     }
 }
+
+class ChallengesTest {
+    private val good = Day("", 2000, 8f, 5, 9000, 0)
+
+    @Test
+    fun streakCountsConsecutiveGoodDaysAndBreaksOnAGap() {
+        val today = java.time.LocalDate.of(2026, 11, 23)
+        val days = listOf(0L, 1L, 2L, 4L).map { good.copy(date = today.minusDays(it).toString()) }
+        assertEquals(3, dayStreak(days, today))
+        assertEquals(2, dayStreak(days.drop(1), today))
+    }
+
+    @Test
+    fun challengeIsDoneWhenGoalIsReached() {
+        val water = challengeFor(good, java.time.LocalDate.ofYearDay(2026, 5))
+        assertEquals(true, water.done)
+    }
+}

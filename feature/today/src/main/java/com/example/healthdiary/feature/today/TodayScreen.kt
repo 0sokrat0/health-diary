@@ -58,6 +58,8 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     val lastWaterMl by model.lastWaterMl.collectAsState()
     val scoreDelta by model.scoreDelta.collectAsState()
     val insight by model.insight.collectAsState()
+    val challenge by model.challenge.collectAsState()
+    val streak by model.streak.collectAsState()
     LazyColumn(
         modifier.padding(horizontal = 16.dp),
         contentPadding = PaddingValues(vertical = 16.dp),
@@ -65,6 +67,7 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     ) {
         item { Hero() }
         item { ScoreCard(day, scoreDelta) }
+        item { ChallengeCard(challenge, streak) }
         item { WaterCard(day.waterMl, lastWaterMl, model) }
         item { SleepCard(day.sleepHours, model) }
         item { ActivityCard(day, model) }

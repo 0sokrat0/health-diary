@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.healthdiary.core.data.Day
 import com.example.healthdiary.core.data.HealthRepository
 import com.example.healthdiary.core.data.bmi
+import com.example.healthdiary.core.data.challengeFor
+import com.example.healthdiary.core.data.dayStreak
 import com.example.healthdiary.core.data.healthScore
 import com.example.healthdiary.core.data.insight
 import com.example.healthdiary.core.data.todayDate
@@ -28,6 +30,14 @@ class TodayViewModel(app: Application) : AndroidViewModel(app) {
         repository.days
             .map { it.todayOrEmpty() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, Day(todayDate()))
+
+    val challenge =
+        today
+            .map { challengeFor(it) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, challengeFor(Day(todayDate())))
+
+    val streak =
+        repository.history.map { dayStreak(it) }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     val scoreDelta =
         repository.days
