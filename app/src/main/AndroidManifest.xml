@@ -43,7 +43,7 @@
         </provider>
 
         <receiver
-            android:name=".notifications.ActionReceiver"
+            android:name=".controller.notifications.ActionReceiver"
             android:exported="false" />
 
         <activity-alias

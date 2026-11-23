@@ -16,9 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import com.example.healthdiary.data.device.HealthConnectSync
-import com.example.healthdiary.notifications.NotificationScheduler
-import com.example.healthdiary.presentation.common.HealthTheme
+import com.example.healthdiary.app.AppGraph
+import com.example.healthdiary.controller.HealthApp
+import com.example.healthdiary.controller.Onboarding
+import com.example.healthdiary.controller.common.HealthTheme
+import com.example.healthdiary.controller.notifications.NotificationScheduler
+import com.example.healthdiary.repo.device.HealthConnectSync
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
