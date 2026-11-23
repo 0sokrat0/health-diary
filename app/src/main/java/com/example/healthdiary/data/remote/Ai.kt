@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+private const val ENDPOINT = "https://ai.193-46-217-239.sslip.io/api/v1/chat/completions"
 private const val MODEL = "deepseek/deepseek-v4.1-flash-1214"
 private const val MAX_REPLY_TOKENS = 400
 private const val CONNECT_TIMEOUT_MS = 15_000
@@ -50,7 +50,7 @@ class OpenRouterClient : AiAdvisor {
 
     private suspend fun reply(system: String, history: List<ChatMessage>): String =
         withContext(Dispatchers.IO) {
-            check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без ключа OpenRouter." }
+            check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без токена ИИ." }
             parseReply(post(requestBody(system, history)))
         }
 

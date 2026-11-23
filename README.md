@@ -34,7 +34,7 @@ app/src/main/java/com/example/healthdiary
   data/
     repository/    HealthRepositoryImpl (Room + SharedPreferences)
     local/         Room: база, Dao, миграции
-    remote/        OpenRouter, шифрованный ключ
+    remote/        OpenRouter через прокси, шифрованный токен
     device/        шагомер, Health Connect
     report/        PDF-отчёт
   notifications/   расписание на WorkManager, тексты и кнопки уведомлений
@@ -53,6 +53,6 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > local.properties
 gradle testDebugUnitTest assembleDebug
 ```
 
-Чтобы заработала нейросеть, добавь в `local.properties` строку `openrouter.key=sk-or-...` и собери заново. Готовый APK без ключа лежит в `release/HealthDiary.apk`, минимальная версия Android 8.0.
+Чтобы заработала нейросеть, добавь в `local.properties` строку `ai.token=...` (токен доступа к серверу-посреднику) и собери заново. Запросы идут через небольшой прокси на сервере в США, ключ OpenRouter хранится только там. Готовый APK без ключа лежит в `release/HealthDiary.apk`, минимальная версия Android 8.0.
 
 Тесты лежат в `app/src/test`: советы, индекс дня, ИМТ, разбор ответа OpenRouter, шифрование ключа.

@@ -15,7 +15,7 @@ plugins {
 
 val aiKey: String = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}.getProperty("openrouter.key") ?: System.getenv("OPENROUTER_API_KEY") ?: ""
+}.getProperty("ai.token") ?: System.getenv("AI_TOKEN") ?: ""
 
 fun encrypt(plain: String): Pair<String, String> {
     if (plain.isBlank()) return "" to ""

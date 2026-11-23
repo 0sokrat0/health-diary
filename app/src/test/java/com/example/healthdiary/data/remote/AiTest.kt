@@ -39,9 +39,9 @@ class AiTest {
     }
 
     @Test
-    fun builtInKeyDecryptsWhenTheBuildHasOne() {
+    fun builtInTokenDecryptsWhenTheBuildHasOne() {
         assumeTrue(AiKey.isAvailable)
-        assertTrue(AiKey.value().startsWith("sk-"))
+        assertTrue(AiKey.value().matches(Regex("[0-9a-f]{48}")))
     }
 
     @Test
