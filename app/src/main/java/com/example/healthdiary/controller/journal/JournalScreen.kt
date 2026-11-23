@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
@@ -25,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,12 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.controller.common.AdaptiveGrid
 import com.example.healthdiary.controller.common.MoodFace
 import com.example.healthdiary.controller.common.MoodPicker
+import com.example.healthdiary.controller.common.NumberField
 import com.example.healthdiary.controller.common.SleepSlider
 import com.example.healthdiary.controller.common.fullWidthItem
 import com.example.healthdiary.entity.Day
@@ -60,7 +58,8 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private const val MAX_WATER_DIGITS = 5
+private const val MAX_COFFEE_DIGITS = 2
+private const val MAX_DIGITS = 5
 
 private fun prettyDate(date: String) =
     LocalDate.parse(date)
@@ -194,30 +193,9 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(prettyDate(day.date), style = MaterialTheme.typography.titleLarge)
-            OutlinedTextField(
-                water,
-                { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
-                Modifier.fillMaxWidth(),
-                label = { Text("Вода, мл") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                steps,
-                { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
-                Modifier.fillMaxWidth(),
-                label = { Text("Шаги") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                coffee,
-                { coffee = it.filter(Char::isDigit).take(2) },
-                Modifier.fillMaxWidth(),
-                label = { Text("Кофе, чашек") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-            )
+            NumberField("Вода, мл", water, MAX_DIGITS) { water = it }
+            NumberField("Шаги", steps, MAX_DIGITS) { steps = it }
+            NumberField("Кофе, чашек", coffee, MAX_COFFEE_DIGITS) { coffee = it }
             Text("Сон: %.1f ч".format(sleep))
             SleepSlider(sleep) { sleep = it }
             Text("Самочувствие")

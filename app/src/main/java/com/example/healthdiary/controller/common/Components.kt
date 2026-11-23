@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.RenderMode
 import com.airbnb.lottie.compose.LottieAnimation
@@ -110,4 +112,12 @@ private val MOOD_RES = listOf(R.raw.mood_1, R.raw.mood_2, R.raw.mood_3, R.raw.mo
 fun MoodFace(level: Int, selected: Boolean, modifier: Modifier = Modifier) {
     val alpha by animateFloatAsState(if (selected) 1f else 0.7f, label = "face")
     LottieIcon(MOOD_RES[level - 1], modifier.size(44.dp).alpha(alpha), playing = selected)
+}
+
+@Composable
+fun IconTextButton(icon: ImageVector, text: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick) {
+        Icon(icon, contentDescription = null, Modifier.size(18.dp))
+        Text(text, Modifier.padding(start = 6.dp))
+    }
 }

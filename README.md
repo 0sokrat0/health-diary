@@ -21,28 +21,26 @@
 
 ## Как устроен код
 
-Один Gradle-модуль `app`, внутри слои Clean Architecture. Зависимости идут в одну сторону: экран знает про юзкейсы, юзкейсы про интерфейсы репозитория, реализация репозитория про Room и сеть.
+Один Gradle-модуль `app`. Раскладка по мотивам go-clean-template: плоские пакеты `entity`, `usecase`, `repo`, `controller`, сборка зависимостей вручную в `app`. Зависимости идут в одну сторону: controller знает про usecase, usecase про интерфейсы в `Contracts.kt`, repo реализует эти интерфейсы.
 
 ```
 app/src/main/java/com/example/healthdiary
-  presentation/    экраны Compose и ViewModel: today, journal, medicines, stats, chat, common (тема, графики)
-  domain/
-    usecase/       одно действие = один класс (ObserveToday, AddMedicine, GetWeekInsight...)
-    repository/    интерфейсы HealthRepository и AiAdvisor
-    model/         Day, Medicine, Intake, NotificationKind
-    rules/         индекс дня, советы, ИМТ, челленджи, тексты запросов к ИИ
-  data/
-    repository/    HealthRepositoryImpl (Room + SharedPreferences)
-    local/         Room: база, Dao, миграции
-    remote/        OpenRouter через прокси, шифрованный токен
-    device/        шагомер, Health Connect
-    report/        PDF-отчёт
-  notifications/   расписание на WorkManager, тексты и кнопки уведомлений
-  AppGraph.kt      создаёт репозиторий и юзкейсы один раз на приложение
+  entity/       Day, Medicine, ChatMessage, нормы, индекс дня, ИМТ
+  usecase/      DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
+                Contracts.kt (интерфейсы HealthRepository и AiAdvisor)
+                советы, челленджи, тексты запросов к ИИ
+  repo/
+    persistent/ Room, SharedPreferences (AppPrefs), HealthRepositoryImpl
+    device/     шагомер, Health Connect
+    webapi/     клиент OpenRouter через прокси
+    report/     PDF-отчёт
+  controller/   экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
+    notifications/  расписание на WorkManager, тексты и кнопки уведомлений
+  app/          AppGraph (создаёт репозиторий и юзкейсы), HealthDiaryApp
   MainActivity.kt
 ```
 
-`ViewModel` берут нужные юзкейсы из `AppGraph`. Запись дня идёт через один метод репозитория под замком, поэтому два быстрых нажатия не затирают друг друга.
+Юзкейс один на область, а не на действие: дневник, лекарства, профиль, ИИ-коуч. `ViewModel` получают юзкейсы через конструктор, фабрики берут их из `AppGraph`. Запись дня идёт через один метод репозитория под замком, поэтому два быстрых нажатия не затирают друг друга.
 
 ## Сборка
 
@@ -55,4 +53,4 @@ gradle testDebugUnitTest assembleDebug
 
 Чтобы заработала нейросеть, добавь в `local.properties` строку `ai.token=...` (токен доступа к серверу-посреднику) и собери заново. Запросы идут через небольшой прокси на сервере в США, ключ OpenRouter хранится только там. Готовый APK без ключа лежит в `release/HealthDiary.apk`, минимальная версия Android 8.0.
 
-Тесты лежат в `app/src/test`: советы, индекс дня, ИМТ, разбор ответа OpenRouter, шифрование ключа.
+Тесты лежат в `app/src/test`: советы, индекс дня, ИМТ, разбор ответа OpenRouter. Токен доступа к прокси лежит в APK открытым текстом: настоящий ключ OpenRouter на сервере, токен можно отозвать там.

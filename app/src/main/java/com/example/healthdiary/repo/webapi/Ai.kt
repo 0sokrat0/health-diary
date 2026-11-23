@@ -1,5 +1,6 @@
 package com.example.healthdiary.repo.webapi
 
+import com.example.healthdiary.BuildConfig
 import com.example.healthdiary.entity.ChatMessage
 import com.example.healthdiary.entity.STEPS_GOAL
 import com.example.healthdiary.entity.WATER_GOAL_ML
@@ -57,7 +58,9 @@ class OpenRouterClient : AiAdvisor {
 
     private suspend fun reply(system: String, history: List<ChatMessage>): String =
         withContext(Dispatchers.IO) {
-            check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без токена ИИ." }
+            check(BuildConfig.AI_TOKEN.isNotEmpty()) {
+                "ИИ недоступен: приложение собрано без токена ИИ."
+            }
             parseReply(post(requestBody(system, history)))
         }
 
@@ -81,7 +84,7 @@ class OpenRouterClient : AiAdvisor {
             connection.connectTimeout = CONNECT_TIMEOUT_MS
             connection.readTimeout = READ_TIMEOUT_MS
             connection.doOutput = true
-            connection.setRequestProperty("Authorization", "Bearer ${AiKey.value()}")
+            connection.setRequestProperty("Authorization", "Bearer ${BuildConfig.AI_TOKEN}")
             connection.setRequestProperty("Content-Type", "application/json")
             connection.outputStream.use { it.write(body.toString().toByteArray()) }
             val isSuccess = connection.responseCode in 200..299

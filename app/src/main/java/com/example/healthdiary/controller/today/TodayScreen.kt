@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,12 +27,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -64,13 +60,7 @@ import com.example.healthdiary.entity.healthScore
 import com.example.healthdiary.entity.scoreVerdict
 import com.example.healthdiary.usecase.adviceFor
 import com.example.healthdiary.usecase.sleepVerdict
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import nl.dionsegijn.konfetti.compose.KonfettiView
-import nl.dionsegijn.konfetti.core.Party
-import nl.dionsegijn.konfetti.core.Position
-import nl.dionsegijn.konfetti.core.emitter.Emitter
 
 private const val SLEEP_RING_MAX_HOURS = 9f
 
@@ -81,19 +71,6 @@ internal enum class TodayItem(val index: Int) {
 }
 
 private const val DEFAULT_WATER_PORTION_ML = 250
-private const val CONFETTI_DURATION_MS = 3000L
-private val CONFETTI_PARTIES =
-    listOf(
-        Party(
-            speed = 0f,
-            maxSpeed = 30f,
-            damping = 0.9f,
-            spread = 360,
-            colors = listOf(0x7DD3FC, 0x5EEAD4, 0xC4B5FD, 0x86EFAC, 0xFCD34D),
-            emitter = Emitter(duration = 120, TimeUnit.MILLISECONDS).max(120),
-            position = Position.Relative(0.5, 0.25),
-        )
-    )
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
@@ -109,16 +86,6 @@ fun TodayScreen(
     val streak by model.streak.collectAsState()
     val grid = rememberLazyStaggeredGridState()
     val scope = rememberCoroutineScope()
-    var celebrating by remember { mutableStateOf(false) }
-    var previousWater by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(day.waterMl) {
-        if (previousWater in 0 until WATER_GOAL_ML && day.waterMl >= WATER_GOAL_ML) {
-            celebrating = true
-            delay(CONFETTI_DURATION_MS)
-            celebrating = false
-        }
-        previousWater = day.waterMl
-    }
     Box(modifier) {
         AdaptiveGrid(Modifier, state = grid) {
             fullWidthItem { Hero() }
@@ -136,9 +103,7 @@ fun TodayScreen(
             item { AdviceCard(day) }
             insight?.let { text -> fullWidthItem { Section("Расшифровка от ИИ") { Text(text) } } }
         }
-        if (celebrating) {
-            KonfettiView(Modifier.fillMaxSize(), parties = CONFETTI_PARTIES)
-        }
+        WaterCelebration(day.waterMl)
     }
 }
 

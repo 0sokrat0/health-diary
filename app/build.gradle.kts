@@ -1,9 +1,4 @@
-import java.security.MessageDigest
-import java.util.Base64
 import java.util.Properties
-import javax.crypto.Cipher
-import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -13,20 +8,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val aiKey: String = Properties().apply {
+val aiToken: String = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }.getProperty("ai.token") ?: System.getenv("AI_TOKEN") ?: ""
-
-fun encrypt(plain: String): Pair<String, String> {
-    if (plain.isBlank()) return "" to ""
-    val digest = MessageDigest.getInstance("SHA-256").digest(("healthdiary" + plain).toByteArray())
-    val salt = digest.copyOfRange(0, 16)
-    val iv = digest.copyOfRange(16, 28)
-    val secret = SecretKeySpec(MessageDigest.getInstance("SHA-256").digest(salt), "AES")
-    val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, secret, GCMParameterSpec(128, iv)) }
-    val encoder = Base64.getEncoder()
-    return encoder.encodeToString(iv + cipher.doFinal(plain.toByteArray())) to encoder.encodeToString(salt)
-}
 
 android {
     namespace = "com.example.healthdiary"
@@ -39,9 +23,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-        val (encrypted, salt) = encrypt(aiKey)
-        buildConfigField("String", "AI_KEY_ENC", "\"$encrypted\"")
-        buildConfigField("String", "AI_KEY_SALT", "\"$salt\"")
+        buildConfigField("String", "AI_TOKEN", "\"$aiToken\"")
     }
 
     buildTypes {

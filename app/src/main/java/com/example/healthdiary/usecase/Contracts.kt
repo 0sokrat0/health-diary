@@ -1,5 +1,6 @@
 package com.example.healthdiary.usecase
 
+import com.example.healthdiary.entity.ChatMessage
 import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.Intake
 import com.example.healthdiary.entity.Medicine
@@ -63,4 +64,10 @@ interface HealthRepository {
         history.first().firstOrNull { it.weightKg > 0f }?.weightKg ?: 0f
 
     suspend fun lastDays(days: Int): List<Day> = history.first().take(days).reversed()
+}
+
+interface AiAdvisor {
+    suspend fun ask(prompt: String): String
+
+    suspend fun chat(context: String, history: List<ChatMessage>): String
 }

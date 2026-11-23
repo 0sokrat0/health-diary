@@ -1,13 +1,10 @@
 package com.example.healthdiary.controller.stats
 
 import android.content.Intent
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,15 +12,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.controller.common.AdaptiveGrid
 import com.example.healthdiary.controller.common.BarChart
+import com.example.healthdiary.controller.common.IconTextButton
 import com.example.healthdiary.controller.common.LocalMetricColors
 import com.example.healthdiary.controller.common.Section
 import com.example.healthdiary.controller.common.TrendChart
 import com.example.healthdiary.controller.common.fullWidthItem
+import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.SLEEP_GOAL_HOURS
 import com.example.healthdiary.entity.STEPS_GOAL
 import com.example.healthdiary.entity.WATER_GOAL_ML
@@ -39,6 +38,52 @@ private const val PULSE_CHART_MAX = 120f
 private const val STEPS_CHART_MAX = 12_000f
 private const val COFFEE_CHART_MAX = 6f
 
+private class ChartSpec(
+    val title: String,
+    val unit: String,
+    val color: Color,
+    val max: Float,
+    val goal: Float? = null,
+    val value: (Day) -> Float,
+)
+
+@Composable
+private fun chartSpecs(): List<ChartSpec> {
+    val metric = LocalMetricColors.current
+    val colors = MaterialTheme.colorScheme
+    return listOf(
+        ChartSpec("Индекс дня", "из 100", colors.primary, SCORE_MAX, GOOD_SCORE) {
+            healthScore(it).toFloat()
+        },
+        ChartSpec(
+            "Вода за неделю",
+            "мл",
+            metric.water,
+            WATER_GOAL_ML.toFloat(),
+            WATER_GOAL_ML.toFloat(),
+        ) {
+            it.waterMl.toFloat()
+        },
+        ChartSpec("Сон за неделю", "ч", metric.sleep, SLEEP_CHART_MAX_HOURS, SLEEP_GOAL_HOURS) {
+            it.sleepHours
+        },
+        ChartSpec("Шаги за неделю", "шагов", metric.steps, STEPS_CHART_MAX, STEPS_GOAL.toFloat()) {
+            it.steps.toFloat()
+        },
+        ChartSpec("Кофе за неделю", "чашек", metric.coffee, COFFEE_CHART_MAX) {
+            it.coffee.toFloat()
+        },
+        ChartSpec("Самочувствие за неделю", "из 5", colors.secondary, MOOD_MAX) {
+            it.mood.toFloat()
+        },
+    )
+}
+
+@Composable
+private fun BarChart(spec: ChartSpec, week: List<Day>) {
+    BarChart(spec.title, spec.unit, week, spec.color, spec.max, spec.goal, spec.value)
+}
+
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
@@ -48,129 +93,45 @@ fun StatsScreen(
     val weekInsight by model.insight.collectAsState()
     val correlations by model.correlations.collectAsState()
     val context = LocalContext.current
-    val metric = LocalMetricColors.current
     val scope = rememberCoroutineScope()
+    val charts = chartSpecs()
+    val pulseChart =
+        ChartSpec("Пульс за неделю", "уд/мин", MaterialTheme.colorScheme.error, PULSE_CHART_MAX) {
+            it.pulse.toFloat()
+        }
     AdaptiveGrid(modifier) {
         weekInsight?.let { text -> fullWidthItem { Section("Разбор недели от ИИ") { Text(text) } } }
         correlations?.let { text ->
             fullWidthItem { Section("Что влияет на самочувствие") { Text(text) } }
         }
-        item {
-            BarChart(
-                "Индекс дня",
-                "из 100",
-                week,
-                MaterialTheme.colorScheme.primary,
-                SCORE_MAX,
-                GOOD_SCORE,
-            ) {
-                healthScore(it).toFloat()
-            }
-        }
-        item {
-            BarChart(
-                "Вода за неделю",
-                "мл",
-                week,
-                metric.water,
-                WATER_GOAL_ML.toFloat(),
-                WATER_GOAL_ML.toFloat(),
-            ) {
-                it.waterMl.toFloat()
-            }
-        }
-        item {
-            BarChart(
-                "Сон за неделю",
-                "ч",
-                week,
-                metric.sleep,
-                SLEEP_CHART_MAX_HOURS,
-                SLEEP_GOAL_HOURS,
-            ) {
-                it.sleepHours
-            }
-        }
-        item {
-            BarChart(
-                "Шаги за неделю",
-                "шагов",
-                week,
-                metric.steps,
-                STEPS_CHART_MAX,
-                STEPS_GOAL.toFloat(),
-            ) {
-                it.steps.toFloat()
-            }
-        }
-        item {
-            BarChart(
-                "Кофе за неделю",
-                "чашек",
-                week,
-                metric.coffee,
-                COFFEE_CHART_MAX,
-            ) {
-                it.coffee.toFloat()
-            }
-        }
-        item {
-            BarChart(
-                "Самочувствие за неделю",
-                "из 5",
-                week,
-                MaterialTheme.colorScheme.secondary,
-                MOOD_MAX,
-            ) {
-                it.mood.toFloat()
-            }
-        }
+        charts.forEach { item { BarChart(it, week) } }
         if (week.any { it.weightKg > 0f }) {
             item { TrendChart("Вес за неделю", "кг", week) { it.weightKg } }
         }
-        if (week.any { it.pulse > 0 }) {
-            item {
-                BarChart(
-                    "Пульс за неделю",
-                    "уд/мин",
-                    week,
-                    MaterialTheme.colorScheme.error,
-                    PULSE_CHART_MAX,
-                ) {
-                    it.pulse.toFloat()
-                }
+        if (week.any { it.pulse > 0 }) item { BarChart(pulseChart, week) }
+        fullWidthItem {
+            IconTextButton(Icons.Filled.Description, "Отчёт для врача (PDF)") {
+                scope.launch { context.startActivity(pdfChooser(model.report())) }
             }
         }
         fullWidthItem {
-            FilledTonalButton(
-                onClick = {
-                    scope.launch {
-                        val pdf =
-                            Intent(Intent.ACTION_SEND)
-                                .setType("application/pdf")
-                                .putExtra(Intent.EXTRA_STREAM, model.report())
-                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        context.startActivity(Intent.createChooser(pdf, null))
-                    }
-                }
-            ) {
-                Icon(Icons.Filled.Description, contentDescription = null, Modifier.size(18.dp))
-                Text("Отчёт для врача (PDF)", Modifier.padding(start = 6.dp))
-            }
-        }
-        fullWidthItem {
-            FilledTonalButton(
-                onClick = {
-                    val send =
-                        Intent(Intent.ACTION_SEND)
-                            .setType("text/plain")
-                            .putExtra(Intent.EXTRA_TEXT, weekReport(week))
-                    context.startActivity(Intent.createChooser(send, null))
-                }
-            ) {
-                Icon(Icons.Filled.Share, contentDescription = null, Modifier.size(18.dp))
-                Text("Поделиться неделей", Modifier.padding(start = 6.dp))
+            IconTextButton(Icons.Filled.Share, "Поделиться неделей") {
+                context.startActivity(textChooser(weekReport(week)))
             }
         }
     }
+}
+
+private fun pdfChooser(pdf: Uri): Intent {
+    val send =
+        Intent(Intent.ACTION_SEND)
+            .setType("application/pdf")
+            .putExtra(Intent.EXTRA_STREAM, pdf)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return Intent.createChooser(send, null)
+}
+
+private fun textChooser(text: String): Intent {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    return Intent.createChooser(send, null)
 }

@@ -1,7 +1,6 @@
 package com.example.healthdiary.repo.persistent
 
 import android.app.Application
-import android.content.Context
 import androidx.room.Room
 import com.example.healthdiary.entity.Day
 import com.example.healthdiary.entity.Intake
@@ -20,8 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-private const val INSIGHT_TTL_MS = 3 * 60 * 60 * 1000L
-
 class HealthRepositoryImpl(private val app: Application) : HealthRepository {
     private val database =
         Room.databaseBuilder(app, AppDatabase::class.java, "health.db")
@@ -29,9 +26,9 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
             .build()
     private val dao = database.dayDao()
     private val medicines = database.medicineDao()
-    private val prefs = app.getSharedPreferences("health", Context.MODE_PRIVATE)
+    private val prefs = AppPrefs(app)
     private val lock = Mutex()
-    private val _onboarded = MutableStateFlow(prefs.getBoolean("onboarded", false))
+    private val _onboarded = MutableStateFlow(prefs.onboarded)
 
     override val days: Flow<List<Day>> = dao.lastWeek()
 
@@ -43,23 +40,24 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
 
     override val takenToday: Flow<List<Long>> = medicines.takenOn(todayDate())
 
-    private val _heightCm = MutableStateFlow(prefs.getInt("heightCm", 0))
+    private val _heightCm = MutableStateFlow(prefs.heightCm)
 
     override val heightCm: StateFlow<Int> = _heightCm.asStateFlow()
 
     override fun saveHeight(cm: Int) {
         _heightCm.value = cm
-        prefs.edit().putInt("heightCm", cm).apply()
+        prefs.heightCm = cm
     }
 
-    override fun shouldAskHealthConnect(): Boolean = !prefs.getBoolean("healthConnectAsked", false)
+    override fun shouldAskHealthConnect(): Boolean = !prefs.healthConnectAsked
 
-    override fun markHealthConnectAsked() =
-        prefs.edit().putBoolean("healthConnectAsked", true).apply()
+    override fun markHealthConnectAsked() {
+        prefs.healthConnectAsked = true
+    }
 
     override fun finishOnboarding() {
         _onboarded.value = true
-        prefs.edit().putBoolean("onboarded", true).apply()
+        prefs.onboarded = true
     }
 
     override suspend fun changeDay(date: String, update: (Day) -> Day) = lock.withLock {
@@ -105,30 +103,21 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
 
     private suspend fun stepsFromSensor(): Long {
         val total = StepsCollector.read(app) ?: return 0
-        val key = "stepBase_${LocalDate.now()}"
-        val savedBase = prefs.getLong(key, -1)
+        val today = LocalDate.now().toString()
+        val savedBase = prefs.stepBase(today)
         val base =
             if (savedBase in 0..total) {
                 savedBase
             } else {
-                prefs.edit().putLong(key, total).apply()
+                prefs.saveStepBase(today, total)
                 total
             }
         return total - base
     }
 
-    override fun cachedInsight(key: String): String? {
-        val age = System.currentTimeMillis() - prefs.getLong("insight_time_$key", 0)
-        return if (age < INSIGHT_TTL_MS) prefs.getString("insight_text_$key", null) else null
-    }
+    override fun cachedInsight(key: String): String? = prefs.insight(key)
 
-    override fun cacheInsight(key: String, text: String) {
-        prefs
-            .edit()
-            .putString("insight_text_$key", text)
-            .putLong("insight_time_$key", System.currentTimeMillis())
-            .apply()
-    }
+    override fun cacheInsight(key: String, text: String) = prefs.saveInsight(key, text)
 
     override suspend fun createReport(days: Int): File =
         ReportPdf.create(app, lastDays(days), allMedicines(), intakes(days), heightCm.value)

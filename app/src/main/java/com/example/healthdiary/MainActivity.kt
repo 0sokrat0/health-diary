@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,55 +25,57 @@ import com.example.healthdiary.controller.notifications.NotificationScheduler
 import com.example.healthdiary.repo.device.HealthConnectSync
 import kotlinx.coroutines.launch
 
+private val RUNTIME_PERMISSIONS =
+    arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION)
+
 class MainActivity : ComponentActivity() {
+    private val graph by lazy { application.graph }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        scheduleReminders()
+        setContent { HealthTheme { Root() } }
+    }
+
+    private fun scheduleReminders() {
         NotificationScheduler.scheduleAll(this)
         lifecycleScope.launch {
-            application.graph.medicines.list().forEach {
+            graph.medicines.list().forEach {
                 NotificationScheduler.scheduleMedicine(this@MainActivity, it)
             }
         }
-        setContent {
-            HealthTheme {
-                val graph = application.graph
-                val onboarded by graph.profile.onboarded.collectAsState()
-                val healthConnect =
-                    rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
-                        lifecycleScope.launch { graph.diary.collectHealth() }
-                    }
-                val permissions =
-                    rememberLauncherForActivityResult(
-                        ActivityResultContracts.RequestMultiplePermissions()
-                    ) {
-                        lifecycleScope.launch {
-                            graph.diary.collectHealth()
-                            if (
-                                graph.profile.shouldAskHealthConnect() &&
-                                    HealthConnectSync.isAvailable(applicationContext) &&
-                                    !HealthConnectSync.hasPermissions(applicationContext)
-                            ) {
-                                graph.profile.markHealthConnectAsked()
-                                healthConnect.launch(HealthConnectSync.permissions)
-                            }
-                        }
-                    }
-                LaunchedEffect(onboarded) {
-                    if (!onboarded) return@LaunchedEffect
-                    permissions.launch(
-                        arrayOf(
-                            Manifest.permission.POST_NOTIFICATIONS,
-                            Manifest.permission.ACTIVITY_RECOGNITION,
-                        )
-                    )
-                }
-                Surface(Modifier.fillMaxSize()) {
-                    Crossfade(onboarded, label = "onboarding") { done ->
-                        if (done) HealthApp() else Onboarding(graph.profile::finishOnboarding)
+    }
+
+    @Composable
+    private fun Root() {
+        val onboarded by graph.profile.onboarded.collectAsState()
+        val healthConnect =
+            rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
+                lifecycleScope.launch { graph.diary.collectHealth() }
+            }
+        val permissions =
+            rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestMultiplePermissions()
+            ) {
+                lifecycleScope.launch {
+                    graph.diary.collectHealth()
+                    if (shouldAskHealthConnect()) {
+                        graph.profile.markHealthConnectAsked()
+                        healthConnect.launch(HealthConnectSync.permissions)
                     }
                 }
             }
+        LaunchedEffect(onboarded) { if (onboarded) permissions.launch(RUNTIME_PERMISSIONS) }
+        Surface(Modifier.fillMaxSize()) {
+            Crossfade(onboarded, label = "onboarding") { done ->
+                if (done) HealthApp() else Onboarding(graph.profile::finishOnboarding)
+            }
         }
     }
+
+    private suspend fun shouldAskHealthConnect(): Boolean =
+        graph.profile.shouldAskHealthConnect() &&
+            HealthConnectSync.isAvailable(this) &&
+            !HealthConnectSync.hasPermissions(this)
 }
