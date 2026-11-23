@@ -47,6 +47,7 @@ private class ChartSpec(
     val color: Color,
     val max: Float,
     val goal: Float? = null,
+    val countZero: Boolean = false,
     val value: (Day) -> Float,
 )
 
@@ -73,7 +74,7 @@ private fun chartSpecs(): List<ChartSpec> {
         ChartSpec("Шаги за неделю", "шагов", metric.steps, STEPS_CHART_MAX, STEPS_GOAL.toFloat()) {
             it.steps.toFloat()
         },
-        ChartSpec("Кофе за неделю", "чашек", metric.coffee, COFFEE_CHART_MAX) {
+        ChartSpec("Кофе за неделю", "чашек", metric.coffee, COFFEE_CHART_MAX, countZero = true) {
             it.coffee.toFloat()
         },
         ChartSpec("Самочувствие за неделю", "из $MOOD_LEVELS", colors.secondary, MOOD_MAX) {
@@ -84,7 +85,16 @@ private fun chartSpecs(): List<ChartSpec> {
 
 @Composable
 private fun BarChart(spec: ChartSpec, week: List<Day>) {
-    BarChart(spec.title, spec.unit, week, spec.color, spec.max, spec.goal, spec.value)
+    BarChart(
+        spec.title,
+        spec.unit,
+        week,
+        spec.color,
+        spec.max,
+        spec.goal,
+        spec.countZero,
+        spec.value,
+    )
 }
 
 @Composable
