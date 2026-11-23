@@ -5,11 +5,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.Undo
@@ -42,12 +40,14 @@ import com.example.healthdiary.domain.rules.adviceFor
 import com.example.healthdiary.domain.rules.healthScore
 import com.example.healthdiary.domain.rules.scoreVerdict
 import com.example.healthdiary.domain.rules.sleepVerdict
+import com.example.healthdiary.presentation.common.AdaptiveGrid
 import com.example.healthdiary.presentation.common.LottieIcon
 import com.example.healthdiary.presentation.common.MOOD_NAMES
 import com.example.healthdiary.presentation.common.MoodPicker
 import com.example.healthdiary.presentation.common.ProgressRing
 import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.SleepSlider
+import com.example.healthdiary.presentation.common.fullWidthItem
 
 private const val SLEEP_RING_MAX_HOURS = 9f
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
@@ -60,12 +60,8 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
     val insight by model.insight.collectAsState()
     val challenge by model.challenge.collectAsState()
     val streak by model.streak.collectAsState()
-    LazyColumn(
-        modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item { Hero() }
+    AdaptiveGrid(modifier) {
+        fullWidthItem { Hero() }
         item { ScoreCard(day, scoreDelta) }
         item { ChallengeCard(challenge, streak) }
         item { WaterCard(day.waterMl, lastWaterMl, model) }
@@ -75,7 +71,7 @@ fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel
         item { WeightCard(day.weightKg, model) }
         item { SymptomsCard(day, model) }
         item { AdviceCard(day) }
-        insight?.let { text -> item { Section("Расшифровка от ИИ") { Text(text) } } }
+        insight?.let { text -> fullWidthItem { Section("Расшифровка от ИИ") { Text(text) } } }
     }
 }
 

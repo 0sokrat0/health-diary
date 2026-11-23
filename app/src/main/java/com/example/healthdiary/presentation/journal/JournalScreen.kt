@@ -3,13 +3,11 @@ package com.example.healthdiary.presentation.journal
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
@@ -44,9 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.healthdiary.domain.model.Day
 import com.example.healthdiary.domain.rules.WATER_GOAL_ML
+import com.example.healthdiary.presentation.common.AdaptiveGrid
 import com.example.healthdiary.presentation.common.MoodFace
 import com.example.healthdiary.presentation.common.MoodPicker
 import com.example.healthdiary.presentation.common.SleepSlider
+import com.example.healthdiary.presentation.common.fullWidthItem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -68,19 +68,15 @@ fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewM
     var editing by remember { mutableStateOf<Day?>(null) }
     var picking by remember { mutableStateOf(false) }
 
-    LazyColumn(
-        modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
+    AdaptiveGrid(modifier, spacing = 12.dp) {
+        fullWidthItem {
             FilledTonalButton(onClick = { picking = true }) {
                 Icon(Icons.Filled.EditCalendar, contentDescription = null, Modifier.size(18.dp))
                 Text("Добавить день", Modifier.padding(start = 6.dp))
             }
         }
         if (history.isEmpty()) {
-            item {
+            fullWidthItem {
                 Text(
                     "Записей пока нет: отметьте день на вкладке «Сегодня» или добавьте прошлый.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

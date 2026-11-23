@@ -1,11 +1,8 @@
 package com.example.healthdiary.presentation.stats
 
 import android.content.Intent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Share
@@ -26,9 +23,11 @@ import com.example.healthdiary.domain.rules.STEPS_GOAL
 import com.example.healthdiary.domain.rules.WATER_GOAL_ML
 import com.example.healthdiary.domain.rules.healthScore
 import com.example.healthdiary.domain.rules.weekReport
+import com.example.healthdiary.presentation.common.AdaptiveGrid
 import com.example.healthdiary.presentation.common.BarChart
 import com.example.healthdiary.presentation.common.Section
 import com.example.healthdiary.presentation.common.TrendChart
+import com.example.healthdiary.presentation.common.fullWidthItem
 import kotlinx.coroutines.launch
 
 private const val SLEEP_CHART_MAX_HOURS = 12f
@@ -46,13 +45,11 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
     val correlations by model.correlations.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    LazyColumn(
-        modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        weekInsight?.let { text -> item { Section("Разбор недели от ИИ") { Text(text) } } }
-        correlations?.let { text -> item { Section("Что влияет на самочувствие") { Text(text) } } }
+    AdaptiveGrid(modifier) {
+        weekInsight?.let { text -> fullWidthItem { Section("Разбор недели от ИИ") { Text(text) } } }
+        correlations?.let { text ->
+            fullWidthItem { Section("Что влияет на самочувствие") { Text(text) } }
+        }
         item {
             BarChart(
                 "Индекс дня",
@@ -139,7 +136,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 }
             }
         }
-        item {
+        fullWidthItem {
             FilledTonalButton(
                 onClick = {
                     scope.launch {
@@ -156,7 +153,7 @@ fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel
                 Text("Отчёт для врача (PDF)", Modifier.padding(start = 6.dp))
             }
         }
-        item {
+        fullWidthItem {
             FilledTonalButton(
                 onClick = {
                     val send =

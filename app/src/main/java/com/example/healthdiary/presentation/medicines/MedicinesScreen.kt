@@ -1,13 +1,11 @@
 package com.example.healthdiary.presentation.medicines
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -38,24 +36,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.healthdiary.presentation.common.AdaptiveGrid
+import com.example.healthdiary.presentation.common.fullWidthItem
 
 @Composable
 fun MedicinesScreen(modifier: Modifier = Modifier, model: MedicinesViewModel = viewModel()) {
     val rows by model.rows.collectAsState()
     var adding by remember { mutableStateOf(false) }
-    LazyColumn(
-        modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
+    AdaptiveGrid(modifier, spacing = 12.dp) {
+        fullWidthItem {
             FilledTonalButton(onClick = { adding = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null, Modifier.size(18.dp))
                 Text("Добавить лекарство", Modifier.padding(start = 6.dp))
             }
         }
         if (rows.isEmpty()) {
-            item {
+            fullWidthItem {
                 Text(
                     "Добавьте лекарство или витамин: в назначенное время " +
                         "придёт напоминание с кнопкой «Принял».",
@@ -63,7 +59,7 @@ fun MedicinesScreen(modifier: Modifier = Modifier, model: MedicinesViewModel = v
                 )
             }
         } else
-            item {
+            fullWidthItem {
                 Text(
                     "Принято сегодня: ${rows.count { it.taken }} из ${rows.size}",
                     style = MaterialTheme.typography.titleMedium,
