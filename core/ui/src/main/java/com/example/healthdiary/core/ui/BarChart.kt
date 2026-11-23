@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.healthdiary.core.data.Day
+import com.example.healthdiary.core.domain.model.Day
 
 private val BAR_AREA = 100.dp
 private val LABEL_AREA = 18.dp

@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.healthdiary.core.data.SLEEP_GOAL_HOURS
-import com.example.healthdiary.core.data.STEPS_GOAL
-import com.example.healthdiary.core.data.WATER_GOAL_ML
-import com.example.healthdiary.core.data.healthScore
-import com.example.healthdiary.core.data.weekReport
+import com.example.healthdiary.core.domain.rules.SLEEP_GOAL_HOURS
+import com.example.healthdiary.core.domain.rules.STEPS_GOAL
+import com.example.healthdiary.core.domain.rules.WATER_GOAL_ML
+import com.example.healthdiary.core.domain.rules.healthScore
+import com.example.healthdiary.core.domain.rules.weekReport
 import com.example.healthdiary.core.ui.BarChart
 import com.example.healthdiary.core.ui.Section
 import com.example.healthdiary.core.ui.TrendChart

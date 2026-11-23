@@ -16,8 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import com.example.healthdiary.core.data.HealthConnectSync
-import com.example.healthdiary.core.data.HealthRepository
+import com.example.healthdiary.core.data.device.HealthConnectSync
+import com.example.healthdiary.core.data.repository.AppGraph
 import com.example.healthdiary.core.notifications.NotificationScheduler
 import com.example.healthdiary.core.ui.HealthTheme
 import kotlinx.coroutines.launch
@@ -28,30 +28,30 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         NotificationScheduler.scheduleAll(this)
         lifecycleScope.launch {
-            HealthRepository.get(application).allMedicines().forEach {
+            AppGraph.get(application).listMedicines().forEach {
                 NotificationScheduler.scheduleMedicine(this@MainActivity, it)
             }
         }
         setContent {
             HealthTheme {
-                val repository = remember { HealthRepository.get(application) }
-                val onboarded by repository.onboarded.collectAsState()
+                val graph = remember { AppGraph.get(application) }
+                val onboarded by graph.observeOnboarded().collectAsState()
                 val healthConnect =
                     rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
-                        lifecycleScope.launch { repository.collectHealth(applicationContext) }
+                        lifecycleScope.launch { graph.collectHealthData() }
                     }
                 val permissions =
                     rememberLauncherForActivityResult(
                         ActivityResultContracts.RequestMultiplePermissions()
                     ) {
                         lifecycleScope.launch {
-                            repository.collectHealth(applicationContext)
+                            graph.collectHealthData()
                             if (
-                                repository.shouldAskHealthConnect() &&
+                                graph.healthConnectPrompt.shouldAsk() &&
                                     HealthConnectSync.isAvailable(applicationContext) &&
                                     !HealthConnectSync.hasPermissions(applicationContext)
                             ) {
-                                repository.markHealthConnectAsked()
+                                graph.healthConnectPrompt.markAsked()
                                 healthConnect.launch(HealthConnectSync.permissions)
                             }
                         }
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
                 }
                 Surface(Modifier.fillMaxSize()) {
                     Crossfade(onboarded, label = "onboarding") { done ->
-                        if (done) HealthApp() else Onboarding(repository::finishOnboarding)
+                        if (done) HealthApp() else Onboarding(graph.finishOnboarding::invoke)
                     }
                 }
             }

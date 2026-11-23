@@ -4,17 +4,18 @@ import android.app.Application
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.healthdiary.core.data.HealthRepository
-import com.example.healthdiary.core.data.NotificationKind
+import com.example.healthdiary.core.data.repository.AppGraph
+import com.example.healthdiary.core.domain.model.NotificationKind
+import com.example.healthdiary.core.domain.repository.HealthRepository
 
 class NotificationWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val kind = NotificationKind.valueOf(inputData.getString(KIND) ?: return Result.failure())
-        val repository = HealthRepository.get(applicationContext as Application)
-        repository.collectHealth(applicationContext)
-        if (kind == NotificationKind.MEDICINE) return remindMedicine(repository)
-        textFor(kind, repository)?.let { Notifier.show(applicationContext, kind, it) }
+        val graph = AppGraph.get(applicationContext as Application)
+        graph.collectHealthData()
+        if (kind == NotificationKind.MEDICINE) return remindMedicine(graph.repository)
+        textFor(kind, graph)?.let { Notifier.show(applicationContext, kind, it) }
         return Result.success()
     }
 

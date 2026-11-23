@@ -7,8 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.example.healthdiary.core.data.Challenge
-import com.example.healthdiary.core.data.STREAK_MIN_SCORE
+import com.example.healthdiary.core.domain.rules.Challenge
+import com.example.healthdiary.core.domain.rules.STREAK_MIN_SCORE
 import com.example.healthdiary.core.ui.Section
 
 @Composable

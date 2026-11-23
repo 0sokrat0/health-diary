@@ -6,7 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.example.healthdiary.core.data.NotificationKind
+import com.example.healthdiary.core.domain.model.NotificationKind
 
 private const val APP_TITLE = "Дневник воды и сна"
 private const val ID_STEP = 100

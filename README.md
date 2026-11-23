@@ -21,17 +21,32 @@
 
 ## Как устроен код
 
-Один модуль на экран, общее в трёх библиотеках:
+Приложение разложено по слоям Clean Architecture. Зависимости идут в одну сторону: экран знает про юзкейсы, юзкейсы про интерфейсы репозитория, а реализация репозитория про Room и сеть.
+
+```
+feature/*   экран (Compose) + ViewModel
+   |
+core/data/domain/usecase     одно действие = один класс (ObserveToday, AddMedicine, GetWeekInsight...)
+core/data/domain/repository  интерфейсы HealthRepository и AiAdvisor
+core/data/domain/model       Day, Medicine, Intake, NotificationKind
+core/data/domain/rules       индекс дня, советы, ИМТ, челленджи, тексты запросов к ИИ
+   |
+core/data/data/repository    HealthRepositoryImpl (Room + SharedPreferences) и AppGraph (сборка зависимостей)
+core/data/data/local         Room: Database, Dao, миграции
+core/data/data/remote        OpenRouter, шифрованный ключ
+core/data/data/device        шагомер, Health Connect
+core/data/data/report        PDF-отчёт
+```
 
 | Модуль | Что внутри |
 |---|---|
 | `app` | `MainActivity`, нижнее меню, приветствие |
-| `core/data` | база Room, `HealthRepository`, запросы к OpenRouter, шагомер, Health Connect, индекс дня, ИМТ, PDF |
+| `core/data` | слои `domain` и `data` из схемы выше |
 | `core/ui` | тема, кольцо прогресса, графики, общие элементы |
 | `core/notifications` | расписание на WorkManager, тексты и кнопки уведомлений |
 | `feature/today`, `journal`, `medicines`, `stats` | экран и `ViewModel` каждого раздела |
 
-Все данные идут через один `HealthRepository`: экраны, уведомления и кнопки в шторке меняют запись дня одним и тем же методом под замком, поэтому два быстрых нажатия не затирают друг друга.
+`AppGraph` создаёт репозиторий и все юзкейсы один раз на приложение, `ViewModel` берут из него нужное. Запись дня идёт через один метод репозитория под замком, поэтому два быстрых нажатия не затирают друг друга.
 
 ## Сборка
 

@@ -42,8 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.healthdiary.core.data.Day
-import com.example.healthdiary.core.data.WATER_GOAL_ML
+import com.example.healthdiary.core.domain.model.Day
+import com.example.healthdiary.core.domain.rules.WATER_GOAL_ML
 import com.example.healthdiary.core.ui.MoodFace
 import com.example.healthdiary.core.ui.MoodPicker
 import com.example.healthdiary.core.ui.SleepSlider
@@ -118,8 +118,8 @@ private fun DayRow(day: Day, onClick: () -> Unit) =
             Column(Modifier.weight(1f)) {
                 Text(prettyDate(day.date), fontWeight = FontWeight.Bold)
                 Text(
-                    "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон %.1f ч, " +
-                        "шаги ${day.steps}, кофе ${day.coffee}".format(day.sleepHours),
+                    "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон ${"%.1f".format(day.sleepHours)} ч, " +
+                        "шаги ${day.steps}, кофе ${day.coffee}",
                     style = MaterialTheme.typography.bodyMedium,
                     color =
                         if (day.waterMl >= WATER_GOAL_ML) MaterialTheme.colorScheme.primary

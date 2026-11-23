@@ -33,12 +33,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.healthdiary.core.data.Day
-import com.example.healthdiary.core.data.SYMPTOM_TAGS
-import com.example.healthdiary.core.data.bmi
-import com.example.healthdiary.core.data.bmiCategory
-import com.example.healthdiary.core.data.normalWeightRange
-import com.example.healthdiary.core.data.symptomList
+import com.example.healthdiary.core.domain.model.Day
+import com.example.healthdiary.core.domain.rules.SYMPTOM_TAGS
+import com.example.healthdiary.core.domain.rules.bmi
+import com.example.healthdiary.core.domain.rules.bmiCategory
+import com.example.healthdiary.core.domain.rules.normalWeightRange
+import com.example.healthdiary.core.domain.rules.symptomList
 import com.example.healthdiary.core.ui.Section
 import kotlinx.coroutines.delay
 
