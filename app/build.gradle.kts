@@ -13,12 +13,12 @@ val aiToken: String = Properties().apply {
 }.getProperty("ai.token") ?: System.getenv("AI_TOKEN") ?: ""
 
 android {
-    namespace = "com.example.healthdiary"
+    namespace = "healthdiary"
     compileSdk = 36
     buildFeatures.buildConfig = true
 
     defaultConfig {
-        applicationId = "com.example.healthdiary"
+        applicationId = "ru.kobelev.healthdiary"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
