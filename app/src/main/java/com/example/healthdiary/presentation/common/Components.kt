@@ -3,12 +3,8 @@ package com.example.healthdiary.presentation.common
 import androidx.annotation.RawRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -32,11 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.RenderMode
 import com.airbnb.lottie.compose.LottieAnimation
@@ -109,27 +101,6 @@ fun LottieIcon(
         iterations = iterations,
         renderMode = RenderMode.HARDWARE,
     )
-}
-
-@Composable
-fun ProgressRing(
-    progress: Float,
-    color: Color,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val sweep by animateFloatAsState(progress.coerceIn(0f, 1f), tween(800), label = "ring")
-    val track = MaterialTheme.colorScheme.surfaceVariant
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round)
-            val topLeft = Offset(stroke.width / 2, stroke.width / 2)
-            val arc = Size(size.width - stroke.width, size.height - stroke.width)
-            drawArc(track, 0f, 360f, false, topLeft, arc, style = stroke)
-            if (sweep > 0f) drawArc(color, -90f, 360f * sweep, false, topLeft, arc, style = stroke)
-        }
-        content()
-    }
 }
 
 private val MOOD_RES = listOf(R.raw.mood_1, R.raw.mood_2, R.raw.mood_3, R.raw.mood_4, R.raw.mood_5)

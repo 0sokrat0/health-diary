@@ -1,7 +1,6 @@
 package com.example.healthdiary.presentation.today
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,6 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.healthdiary.domain.rules.Challenge
 import com.example.healthdiary.domain.rules.STREAK_MIN_SCORE
 import com.example.healthdiary.presentation.common.Section
+import com.example.healthdiary.presentation.common.WavyBar
 
 @Composable
 internal fun ChallengeCard(challenge: Challenge, streak: Int) =
@@ -20,7 +20,7 @@ internal fun ChallengeCard(challenge: Challenge, streak: Int) =
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
         )
-        LinearProgressIndicator(progress = { challenge.progress }, Modifier.fillMaxWidth())
+        WavyBar(challenge.progress, MaterialTheme.colorScheme.primary, Modifier.fillMaxWidth())
         Text(challenge.hint, style = MaterialTheme.typography.bodySmall)
         Text(
             if (streak > 0) {

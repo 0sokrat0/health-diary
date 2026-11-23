@@ -62,7 +62,7 @@ android {
 kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
@@ -76,6 +76,8 @@ dependencies {
     implementation("androidx.health.connect:connect-client:1.1.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("com.airbnb.android:lottie-compose:6.6.2")
+    implementation("nl.dionsegijn:konfetti-compose:2.0.5")
+    implementation("dev.chrisbanes.haze:haze:1.6.10")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
