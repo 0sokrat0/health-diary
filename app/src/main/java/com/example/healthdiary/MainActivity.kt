@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         NotificationScheduler.scheduleAll(this)
         lifecycleScope.launch {
             HealthRepository.get(application).allMedicines().forEach {
@@ -45,10 +47,13 @@ class MainActivity : ComponentActivity() {
                         lifecycleScope.launch {
                             repository.collectHealth(applicationContext)
                             if (
-                                HealthConnectSync.isAvailable(applicationContext) &&
+                                repository.shouldAskHealthConnect() &&
+                                    HealthConnectSync.isAvailable(applicationContext) &&
                                     !HealthConnectSync.hasPermissions(applicationContext)
-                            )
+                            ) {
+                                repository.markHealthConnectAsked()
                                 healthConnect.launch(HealthConnectSync.permissions)
+                            }
                         }
                     }
                 LaunchedEffect(onboarded) {

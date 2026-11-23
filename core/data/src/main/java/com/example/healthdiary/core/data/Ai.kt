@@ -26,13 +26,14 @@ private const val SYSTEM_PROMPT =
         "(например «выпейте 300 мл до 15:00»). Без диагнозов, списков и эмодзи. " +
         "Нормы: вода $WATER_GOAL_ML мл в день, сон 7-9 часов, шаги $STEPS_GOAL."
 
-internal fun parseReply(body: String): String =
-    JSONObject(body)
-        .getJSONArray("choices")
-        .getJSONObject(0)
-        .getJSONObject("message")
-        .getString("content")
-        .trim()
+internal fun parseReply(body: String): String {
+    val choice = JSONObject(body).getJSONArray("choices").getJSONObject(0)
+    val message = choice.getJSONObject("message")
+    check(!message.isNull("content")) {
+        "Пустой ответ модели: ${choice.optString("finish_reason")}"
+    }
+    return message.getString("content").trim()
+}
 
 internal fun parseError(body: String): String = runCatching {
     JSONObject(body).getJSONObject("error").getString("message")
@@ -51,6 +52,7 @@ class OpenRouterClient {
                 JSONObject()
                     .put("model", MODEL)
                     .put("max_tokens", MAX_REPLY_TOKENS)
+                    .put("reasoning", JSONObject().put("enabled", false))
                     .put("messages", messages)
 
             val connection = URL(ENDPOINT).openConnection() as HttpURLConnection

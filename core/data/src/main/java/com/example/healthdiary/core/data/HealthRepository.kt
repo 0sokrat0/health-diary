@@ -45,6 +45,10 @@ class HealthRepository private constructor(app: Application) {
         prefs.edit().putInt("heightCm", cm).apply()
     }
 
+    fun shouldAskHealthConnect(): Boolean = !prefs.getBoolean("healthConnectAsked", false)
+
+    fun markHealthConnectAsked() = prefs.edit().putBoolean("healthConnectAsked", true).apply()
+
     fun finishOnboarding() {
         _onboarded.value = true
         prefs.edit().putBoolean("onboarded", true).apply()
