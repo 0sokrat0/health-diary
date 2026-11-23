@@ -7,8 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import healthdiary.app.application
 import healthdiary.app.graph
+import healthdiary.domain.Medicine
 import healthdiary.domain.MedicineUseCase
-import healthdiary.model.Medicine
 import healthdiary.ui.notifications.NotificationScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn

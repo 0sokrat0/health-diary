@@ -1,10 +1,10 @@
 package healthdiary.data.remote
 
 import healthdiary.BuildConfig
-import healthdiary.data.AiAdvisor
-import healthdiary.model.ChatMessage
-import healthdiary.model.STEPS_GOAL
-import healthdiary.model.WATER_GOAL_ML
+import healthdiary.domain.AiAdvisor
+import healthdiary.domain.ChatMessage
+import healthdiary.domain.STEPS_GOAL
+import healthdiary.domain.WATER_GOAL_ML
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL

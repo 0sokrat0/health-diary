@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import healthdiary.app.graph
-import healthdiary.model.NotificationKind
-import healthdiary.model.WATER_GOAL_ML
+import healthdiary.domain.NotificationKind
+import healthdiary.domain.WATER_GOAL_ML
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

@@ -2,11 +2,11 @@ package healthdiary.ui.notifications
 
 import healthdiary.app.HealthDiaryApp
 import healthdiary.app.graph
+import healthdiary.domain.Day
+import healthdiary.domain.NotificationKind
+import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.adviceFor
 import healthdiary.domain.weekReport
-import healthdiary.model.Day
-import healthdiary.model.NotificationKind
-import healthdiary.model.WATER_GOAL_ML
 import java.time.LocalTime
 
 private val WATER_HOURS = 9..21

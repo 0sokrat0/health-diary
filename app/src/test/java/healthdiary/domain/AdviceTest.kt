@@ -1,6 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.model.Day
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

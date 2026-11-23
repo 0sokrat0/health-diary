@@ -43,8 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import healthdiary.model.Day
-import healthdiary.model.WATER_GOAL_ML
+import healthdiary.domain.Day
+import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.MoodFace
 import healthdiary.ui.common.MoodPicker

@@ -1,7 +1,5 @@
-package healthdiary.model
+package healthdiary.domain
 
-import healthdiary.domain.challengeFor
-import healthdiary.domain.dayStreak
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 data class ChatMessage(
     val text: String,

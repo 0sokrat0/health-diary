@@ -1,11 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.data.AiAdvisor
-import healthdiary.data.HealthRepository
-import healthdiary.model.ChatMessage
-import healthdiary.model.Day
-import healthdiary.model.MedicineRow
-import healthdiary.model.bmi
 import java.time.LocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.first

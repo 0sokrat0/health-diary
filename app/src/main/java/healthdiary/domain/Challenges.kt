@@ -1,11 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.model.COFFEE_LIMIT
-import healthdiary.model.Day
-import healthdiary.model.SLEEP_GOAL_HOURS
-import healthdiary.model.STEPS_GOAL
-import healthdiary.model.WATER_GOAL_ML
-import healthdiary.model.healthScore
 import java.time.LocalDate
 
 const val STREAK_MIN_SCORE = 60

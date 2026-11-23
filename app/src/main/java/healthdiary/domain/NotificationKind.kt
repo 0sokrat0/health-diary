@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 enum class NotificationKind(val label: String) {
     WATER("Напоминания о воде"),

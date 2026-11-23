@@ -21,20 +21,20 @@
 
 ## Как устроен код
 
-Один Gradle-модуль `app`, слои по руководству Google «Guide to app architecture»: ui, domain, data. Зависимости идут в одну сторону: ui знает про domain, domain про data, а модели из `model` общие для всех.
+Один Gradle-модуль `app`, три слоя: ui, domain, data. Зависимости идут в одну сторону: ui и data знают про domain, domain не знает ни про кого. Интерфейсы репозитория лежат в domain, реализация в data.
 
 ```
 app/src/main/java/healthdiary
-  model/      Day, Medicine, ChatMessage, нормы, индекс дня, ИМТ
-  ui/         экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
-    notifications/  расписание на WorkManager, тексты и кнопки уведомлений
-  domain/     DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
-              советы, челленджи, тексты запросов к ИИ
-  data/       HealthRepository и AiAdvisor (интерфейсы), HealthRepositoryImpl
+  domain/     модели (Day, Medicine, ChatMessage), нормы, индекс дня, ИМТ
+              DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
+              интерфейсы HealthRepository и AiAdvisor, советы, челленджи, тексты запросов к ИИ
+  data/       HealthRepositoryImpl
     local/    Room, SharedPreferences (AppPrefs)
     remote/   клиент OpenRouter через прокси
     device/   шагомер, Health Connect
     report/   PDF-отчёт
+  ui/         экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
+    notifications/  расписание на WorkManager, тексты и кнопки уведомлений
   app/        HealthDiaryApp (создаёт репозиторий и юзкейсы один раз)
   MainActivity.kt
 ```

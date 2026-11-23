@@ -5,9 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
-import healthdiary.model.Day
-import healthdiary.model.Intake
-import healthdiary.model.Medicine
+import healthdiary.domain.Day
+import healthdiary.domain.Intake
+import healthdiary.domain.Medicine
 import kotlinx.coroutines.flow.Flow
 
 @Dao

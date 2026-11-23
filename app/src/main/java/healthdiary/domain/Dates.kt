@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 import java.time.LocalDate
 

@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 private const val WATER_POINTS = 30
 private const val SLEEP_POINTS = 30

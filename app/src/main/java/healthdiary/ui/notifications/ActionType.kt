@@ -1,6 +1,6 @@
 package healthdiary.ui.notifications
 
-import healthdiary.model.NotificationKind
+import healthdiary.domain.NotificationKind
 
 enum class ActionType(val kind: NotificationKind) {
     WATER(NotificationKind.WATER),

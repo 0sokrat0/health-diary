@@ -5,15 +5,15 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
-import healthdiary.model.Day
-import healthdiary.model.Intake
-import healthdiary.model.MOOD_LEVELS
-import healthdiary.model.Medicine
-import healthdiary.model.SLEEP_GOAL_HOURS
-import healthdiary.model.STEPS_GOAL
-import healthdiary.model.WATER_GOAL_ML
-import healthdiary.model.bmi
-import healthdiary.model.bmiCategory
+import healthdiary.domain.Day
+import healthdiary.domain.Intake
+import healthdiary.domain.MOOD_LEVELS
+import healthdiary.domain.Medicine
+import healthdiary.domain.SLEEP_GOAL_HOURS
+import healthdiary.domain.STEPS_GOAL
+import healthdiary.domain.WATER_GOAL_ML
+import healthdiary.domain.bmi
+import healthdiary.domain.bmiCategory
 import java.io.File
 import java.time.LocalDate
 

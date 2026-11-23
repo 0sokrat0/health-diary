@@ -9,10 +9,11 @@ import healthdiary.data.local.AppPrefs
 import healthdiary.data.local.MIGRATION_1_2
 import healthdiary.data.local.MIGRATION_2_3
 import healthdiary.data.report.ReportPdf
-import healthdiary.model.Day
-import healthdiary.model.Intake
-import healthdiary.model.Medicine
-import healthdiary.model.todayDate
+import healthdiary.domain.Day
+import healthdiary.domain.HealthRepository
+import healthdiary.domain.Intake
+import healthdiary.domain.Medicine
+import healthdiary.domain.todayDate
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow

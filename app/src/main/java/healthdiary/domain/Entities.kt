@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

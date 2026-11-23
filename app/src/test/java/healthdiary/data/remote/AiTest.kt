@@ -1,8 +1,8 @@
 package healthdiary.data.remote
 
+import healthdiary.domain.Day
 import healthdiary.domain.todayPrompt
 import healthdiary.domain.weekPrompt
-import healthdiary.model.Day
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -5,7 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import healthdiary.app.graph
 import healthdiary.domain.MedicineUseCase
-import healthdiary.model.NotificationKind
+import healthdiary.domain.NotificationKind
 
 class NotificationWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {

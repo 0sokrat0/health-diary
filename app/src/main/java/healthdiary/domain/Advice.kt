@@ -1,12 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.model.COFFEE_LIMIT
-import healthdiary.model.Day
-import healthdiary.model.LOW_MOOD
-import healthdiary.model.SLEEP_GOAL_HOURS
-import healthdiary.model.STEPS_GOAL
-import healthdiary.model.WATER_GOAL_ML
-
 fun adviceFor(day: Day): List<String> = buildList {
     if (day.waterMl < WATER_GOAL_ML) {
         add("До нормы осталось выпить ${WATER_GOAL_ML - day.waterMl} мл воды из $WATER_GOAL_ML мл.")

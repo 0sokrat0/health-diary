@@ -5,10 +5,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import healthdiary.app.graph
+import healthdiary.domain.ChatMessage
 import healthdiary.domain.CoachUseCase
 import healthdiary.domain.DiaryUseCase
 import healthdiary.domain.chatSuggestions
-import healthdiary.model.ChatMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

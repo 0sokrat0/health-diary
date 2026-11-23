@@ -1,6 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.data.HealthRepository
 import kotlinx.coroutines.flow.StateFlow
 
 class ProfileUseCase(private val repo: HealthRepository) {

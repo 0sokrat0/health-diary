@@ -1,9 +1,5 @@
 package healthdiary.domain
 
-import healthdiary.model.Day
-import healthdiary.model.bmi
-import healthdiary.model.bmiCategory
-
 internal fun Day.describe() = buildString {
     append(
         "$date: вода $waterMl мл, сон $sleepHours ч, шаги $steps, кофе $coffee чашек, " +

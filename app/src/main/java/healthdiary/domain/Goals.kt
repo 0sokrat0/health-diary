@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 const val WATER_GOAL_ML = 2000
 const val SLEEP_GOAL_HOURS = 7f

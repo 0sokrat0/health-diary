@@ -4,9 +4,9 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import healthdiary.model.Day
-import healthdiary.model.Intake
-import healthdiary.model.Medicine
+import healthdiary.domain.Day
+import healthdiary.domain.Intake
+import healthdiary.domain.Medicine
 
 @Database(
     entities = [Day::class, Medicine::class, Intake::class],

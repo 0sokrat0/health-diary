@@ -1,6 +1,4 @@
-package healthdiary.data
-
-import healthdiary.model.ChatMessage
+package healthdiary.domain
 
 interface AiAdvisor {
     suspend fun ask(prompt: String): String

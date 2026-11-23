@@ -1,4 +1,4 @@
-package healthdiary.model
+package healthdiary.domain
 
 val SYMPTOM_TAGS = listOf("Голова", "Усталость", "Спина", "Живот", "Горло", "Насморк", "Давление")
 
