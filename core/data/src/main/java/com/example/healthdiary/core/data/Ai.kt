@@ -15,14 +15,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private const val ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
-private const val MODEL = "deepseek/deepseek-v4-flash"
-private const val MAX_REPLY_TOKENS = 300
+private const val MODEL = "deepseek/deepseek-v4.1-flash-1214"
+private const val MAX_REPLY_TOKENS = 400
 private const val CONNECT_TIMEOUT_MS = 15_000
 private const val READ_TIMEOUT_MS = 60_000
 private const val SYSTEM_PROMPT =
-    "Ты дружелюбный помощник в дневнике воды и сна. " +
-        "Отвечай по-русски, коротко, без диагнозов и без списков. " +
-        "Нормы: вода $WATER_GOAL_ML мл в день, сон 7-9 часов."
+    "Ты личный health-коуч в дневнике воды и сна: живой, чуть ироничный, говоришь на «вы» " +
+        "и по-русски. Опирайся только на цифры пользователя, называй их прямо. " +
+        "Вместо общих слов давай одно конкретное действие с временем или количеством " +
+        "(например «выпейте 300 мл до 15:00»). Без диагнозов, списков и эмодзи. " +
+        "Нормы: вода $WATER_GOAL_ML мл в день, сон 7-9 часов, шаги $STEPS_GOAL."
 
 internal fun parseReply(body: String): String =
     JSONObject(body)
