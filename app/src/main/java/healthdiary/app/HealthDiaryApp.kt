@@ -4,12 +4,12 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.CreationExtras
-import healthdiary.repo.persistent.HealthRepositoryImpl
-import healthdiary.repo.webapi.OpenRouterClient
-import healthdiary.usecase.CoachUseCase
-import healthdiary.usecase.DiaryUseCase
-import healthdiary.usecase.MedicineUseCase
-import healthdiary.usecase.ProfileUseCase
+import healthdiary.data.HealthRepositoryImpl
+import healthdiary.data.remote.OpenRouterClient
+import healthdiary.domain.CoachUseCase
+import healthdiary.domain.DiaryUseCase
+import healthdiary.domain.MedicineUseCase
+import healthdiary.domain.ProfileUseCase
 
 class HealthDiaryApp : Application() {
     private val repo by lazy { HealthRepositoryImpl(this) }

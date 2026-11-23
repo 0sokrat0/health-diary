@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import healthdiary.app.application
 import healthdiary.app.graph
-import healthdiary.controller.HealthApp
-import healthdiary.controller.Onboarding
-import healthdiary.controller.common.HealthTheme
-import healthdiary.controller.notifications.NotificationScheduler
-import healthdiary.repo.device.HealthConnectSync
+import healthdiary.data.device.HealthConnectSync
+import healthdiary.ui.HealthApp
+import healthdiary.ui.Onboarding
+import healthdiary.ui.common.HealthTheme
+import healthdiary.ui.notifications.NotificationScheduler
 import kotlinx.coroutines.launch
 
 private val RUNTIME_PERMISSIONS =

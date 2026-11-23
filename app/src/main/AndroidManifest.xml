@@ -44,7 +44,7 @@
         </provider>
 
         <receiver
-            android:name=".controller.notifications.ActionReceiver"
+            android:name=".ui.notifications.ActionReceiver"
             android:exported="false" />
 
         <activity-alias

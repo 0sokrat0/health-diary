@@ -21,22 +21,21 @@
 
 ## Как устроен код
 
-Один Gradle-модуль `app`. Раскладка по мотивам go-clean-template: плоские пакеты `entity`, `usecase`, `repo`, `controller`, сборка зависимостей вручную в `app`. Зависимости идут в одну сторону: controller знает про usecase, usecase про интерфейсы в `Contracts.kt`, repo реализует эти интерфейсы.
+Один Gradle-модуль `app`, слои по руководству Google «Guide to app architecture»: ui, domain, data. Зависимости идут в одну сторону: ui знает про domain, domain про data, а модели из `model` общие для всех.
 
 ```
-app/src/main/java/com/example/healthdiary
-  entity/       Day, Medicine, ChatMessage, нормы, индекс дня, ИМТ
-  usecase/      DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
-                Contracts.kt (интерфейсы HealthRepository и AiAdvisor)
-                советы, челленджи, тексты запросов к ИИ
-  repo/
-    persistent/ Room, SharedPreferences (AppPrefs), HealthRepositoryImpl
-    device/     шагомер, Health Connect
-    webapi/     клиент OpenRouter через прокси
-    report/     PDF-отчёт
-  controller/   экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
+app/src/main/java/healthdiary
+  model/      Day, Medicine, ChatMessage, нормы, индекс дня, ИМТ
+  ui/         экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
     notifications/  расписание на WorkManager, тексты и кнопки уведомлений
-  app/          HealthDiaryApp (создаёт репозиторий и юзкейсы один раз)
+  domain/     DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
+              советы, челленджи, тексты запросов к ИИ
+  data/       HealthRepository и AiAdvisor (интерфейсы), HealthRepositoryImpl
+    local/    Room, SharedPreferences (AppPrefs)
+    remote/   клиент OpenRouter через прокси
+    device/   шагомер, Health Connect
+    report/   PDF-отчёт
+  app/        HealthDiaryApp (создаёт репозиторий и юзкейсы один раз)
   MainActivity.kt
 ```
 
