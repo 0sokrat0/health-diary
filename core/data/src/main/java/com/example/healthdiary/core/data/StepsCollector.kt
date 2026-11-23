@@ -11,26 +11,27 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val SENSOR_TIMEOUT_MS = 3_000L
 
-/** Шагомер телефона: считает шаги с момента загрузки; null, если датчика нет или нет разрешения. */
 object StepsCollector {
-    suspend fun read(context: Context): Long? = withTimeoutOrNull(SENSOR_TIMEOUT_MS) {
-        suspendCancellableCoroutine { continuation ->
-            val manager = context.getSystemService(SensorManager::class.java)
-            val sensor = manager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
-            if (sensor == null) {
-                continuation.resume(null)
-                return@suspendCancellableCoroutine
-            }
-            val listener = object : SensorEventListener {
-                override fun onSensorChanged(event: SensorEvent) {
-                    manager.unregisterListener(this)
-                    if (continuation.isActive) continuation.resume(event.values[0].toLong())
+    suspend fun read(context: Context): Long? =
+        withTimeoutOrNull(SENSOR_TIMEOUT_MS) {
+            suspendCancellableCoroutine { continuation ->
+                val manager = context.getSystemService(SensorManager::class.java)
+                val sensor = manager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+                if (sensor == null) {
+                    continuation.resume(null)
+                    return@suspendCancellableCoroutine
                 }
+                val listener =
+                    object : SensorEventListener {
+                        override fun onSensorChanged(event: SensorEvent) {
+                            manager.unregisterListener(this)
+                            if (continuation.isActive) continuation.resume(event.values[0].toLong())
+                        }
 
-                override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
+                        override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
+                    }
+                manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+                continuation.invokeOnCancellation { manager.unregisterListener(listener) }
             }
-            manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
-            continuation.invokeOnCancellation { manager.unregisterListener(listener) }
         }
-    }
 }

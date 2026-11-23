@@ -57,9 +57,10 @@ import kotlinx.coroutines.launch
 private const val MAX_WATER_DIGITS = 5
 
 private fun prettyDate(date: String) =
-    LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EE, d MMMM", Locale.forLanguageTag("ru"))).replaceFirstChar { it.uppercase() }
+    LocalDate.parse(date)
+        .format(DateTimeFormatter.ofPattern("EE, d MMMM", Locale.forLanguageTag("ru")))
+        .replaceFirstChar { it.uppercase() }
 
-/** Журнал всех дней: нажатие открывает правку, кнопка сверху добавляет забытый день. */
 @Composable
 fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewModel()) {
     val history by model.history.collectAsState()
@@ -67,57 +68,103 @@ fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewM
     var editing by remember { mutableStateOf<Day?>(null) }
     var picking by remember { mutableStateOf(false) }
 
-    LazyColumn(modifier.padding(horizontal = 16.dp), contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        modifier.padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item {
             FilledTonalButton(onClick = { picking = true }) {
                 Icon(Icons.Filled.EditCalendar, contentDescription = null, Modifier.size(18.dp))
                 Text("Добавить день", Modifier.padding(start = 6.dp))
             }
         }
-        if (history.isEmpty()) item { Text("Записей пока нет: отметьте день на вкладке «Сегодня» или добавьте прошлый.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (history.isEmpty()) {
+            item {
+                Text(
+                    "Записей пока нет: отметьте день на вкладке «Сегодня» или добавьте прошлый.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         items(history, key = { it.date }) { day -> DayRow(day) { editing = day } }
     }
-    if (picking) DatePickerSheet(onPick = { date -> picking = false; scope.launch { editing = model.dayFor(date) } }, onDismiss = { picking = false })
-    editing?.let { day -> DayEditor(day, onSave = { model.save(it) }, onDismiss = { editing = null }) }
+    if (picking) {
+        DatePickerSheet(
+            onPick = { date ->
+                picking = false
+                scope.launch { editing = model.dayFor(date) }
+            },
+            onDismiss = { picking = false },
+        )
+    }
+    editing?.let { day ->
+        DayEditor(day, onSave = { model.save(it) }, onDismiss = { editing = null })
+    }
 }
 
 @Composable
-private fun DayRow(day: Day, onClick: () -> Unit) = Card(
-    Modifier.fillMaxWidth().clickable(onClick = onClick),
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-) {
-    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(prettyDate(day.date), fontWeight = FontWeight.Bold)
-            Text(
-                "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон %.1f ч, шаги ${day.steps}, кофе ${day.coffee}".format(day.sleepHours),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (day.waterMl >= WATER_GOAL_ML) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun DayRow(day: Day, onClick: () -> Unit) =
+    Card(
+        Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors =
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(prettyDate(day.date), fontWeight = FontWeight.Bold)
+                Text(
+                    "Вода ${day.waterMl} из $WATER_GOAL_ML мл, сон %.1f ч, " +
+                        "шаги ${day.steps}, кофе ${day.coffee}".format(day.sleepHours),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color =
+                        if (day.waterMl >= WATER_GOAL_ML) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (day.mood > 0) MoodFace(day.mood, selected = false, Modifier.size(40.dp))
         }
-        if (day.mood > 0) MoodFace(day.mood, selected = false, Modifier.size(40.dp))
     }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DatePickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val today = LocalDate.now()
-    val state = rememberDatePickerState(
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isAfter(today)
-        },
-    )
+    val state =
+        rememberDatePickerState(
+            selectableDates =
+                object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long) =
+                        !Instant.ofEpochMilli(utcTimeMillis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                            .isAfter(today)
+                }
+        )
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
-                onClick = { state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()) } },
+                onClick = {
+                    state.selectedDateMillis?.let {
+                        onPick(
+                            Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                        )
+                    }
+                },
                 enabled = state.selectedDateMillis != null,
-            ) { Text("Выбрать") }
+            ) {
+                Text("Выбрать")
+            }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
-    ) { DatePicker(state) }
+    ) {
+        DatePicker(state)
+    }
 }
 
 @Composable
@@ -133,16 +180,25 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    water, { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) }, label = { Text("Вода, мл") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                    water,
+                    { water = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
+                    label = { Text("Вода, мл") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
                 )
                 OutlinedTextField(
-                    steps, { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) }, label = { Text("Шаги") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                    steps,
+                    { steps = it.filter(Char::isDigit).take(MAX_WATER_DIGITS) },
+                    label = { Text("Шаги") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
                 )
                 OutlinedTextField(
-                    coffee, { coffee = it.filter(Char::isDigit).take(2) }, label = { Text("Кофе, чашек") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+                    coffee,
+                    { coffee = it.filter(Char::isDigit).take(2) },
+                    label = { Text("Кофе, чашек") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
                 )
                 Text("Сон: %.1f ч".format(sleep))
                 SleepSlider(sleep) { sleep = it }
@@ -150,7 +206,24 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
                 MoodPicker(mood) { mood = it }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(day.copy(waterMl = water.toIntOrNull() ?: 0, sleepHours = sleep, mood = mood, steps = steps.toIntOrNull() ?: 0, coffee = coffee.toIntOrNull() ?: 0)); onDismiss() }) { Text("Сохранить") } },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        day.copy(
+                            waterMl = water.toIntOrNull() ?: 0,
+                            sleepHours = sleep,
+                            mood = mood,
+                            steps = steps.toIntOrNull() ?: 0,
+                            coffee = coffee.toIntOrNull() ?: 0,
+                        )
+                    )
+                    onDismiss()
+                }
+            ) {
+                Text("Сохранить")
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } },
     )
 }

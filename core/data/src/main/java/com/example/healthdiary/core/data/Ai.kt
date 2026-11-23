@@ -20,55 +20,76 @@ private const val MAX_REPLY_TOKENS = 300
 private const val CONNECT_TIMEOUT_MS = 15_000
 private const val READ_TIMEOUT_MS = 60_000
 private const val SYSTEM_PROMPT =
-    "Ты дружелюбный помощник в дневнике воды и сна. Отвечай по-русски, коротко, без диагнозов и без списков. " +
-        "Нормы: вода $WATER_GOAL_ML мл в день, сон 7–9 часов."
+    "Ты дружелюбный помощник в дневнике воды и сна. " +
+        "Отвечай по-русски, коротко, без диагнозов и без списков. " +
+        "Нормы: вода $WATER_GOAL_ML мл в день, сон 7-9 часов."
 
-/** Текст ответа из JSON OpenRouter. */
 internal fun parseReply(body: String): String =
-    JSONObject(body).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content").trim()
+    JSONObject(body)
+        .getJSONArray("choices")
+        .getJSONObject(0)
+        .getJSONObject("message")
+        .getString("content")
+        .trim()
 
-/** Сообщение об ошибке из JSON OpenRouter, а если формат другой, начало ответа. */
-internal fun parseError(body: String): String =
-    runCatching { JSONObject(body).getJSONObject("error").getString("message") }.getOrDefault(body.take(200))
+internal fun parseError(body: String): String = runCatching {
+    JSONObject(body).getJSONObject("error").getString("message")
+}
+    .getOrDefault(body.take(200))
 
-/** Клиент OpenRouter: один запрос «вопрос в ответ» со встроенным ключом. */
 class OpenRouterClient {
-    suspend fun ask(prompt: String): String = withContext(Dispatchers.IO) {
-        check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без ключа OpenRouter." }
-        val messages = JSONArray()
-            .put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
-            .put(JSONObject().put("role", "user").put("content", prompt))
-        val body = JSONObject().put("model", MODEL).put("max_tokens", MAX_REPLY_TOKENS).put("messages", messages)
+    suspend fun ask(prompt: String): String =
+        withContext(Dispatchers.IO) {
+            check(AiKey.isAvailable) { "ИИ недоступен: приложение собрано без ключа OpenRouter." }
+            val messages =
+                JSONArray()
+                    .put(JSONObject().put("role", "system").put("content", SYSTEM_PROMPT))
+                    .put(JSONObject().put("role", "user").put("content", prompt))
+            val body =
+                JSONObject()
+                    .put("model", MODEL)
+                    .put("max_tokens", MAX_REPLY_TOKENS)
+                    .put("messages", messages)
 
-        val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
-        try {
-            connection.requestMethod = "POST"
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
-            connection.doOutput = true
-            connection.setRequestProperty("Authorization", "Bearer ${AiKey.value()}")
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.outputStream.use { it.write(body.toString().toByteArray()) }
+            val connection = URL(ENDPOINT).openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = CONNECT_TIMEOUT_MS
+                connection.readTimeout = READ_TIMEOUT_MS
+                connection.doOutput = true
+                connection.setRequestProperty("Authorization", "Bearer ${AiKey.value()}")
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.outputStream.use { it.write(body.toString().toByteArray()) }
 
-            val ok = connection.responseCode in 200..299
-            val text = (if (ok) connection.inputStream else connection.errorStream).bufferedReader().use { it.readText() }
-            if (!ok) throw IOException("OpenRouter ${connection.responseCode}: ${parseError(text)}")
-            parseReply(text)
-        } finally {
-            connection.disconnect()
+                val ok = connection.responseCode in 200..299
+                val text =
+                    (if (ok) connection.inputStream else connection.errorStream)
+                        .bufferedReader()
+                        .use { it.readText() }
+                if (!ok) {
+                    throw IOException("OpenRouter ${connection.responseCode}: ${parseError(text)}")
+                }
+                parseReply(text)
+            } finally {
+                connection.disconnect()
+            }
         }
+}
+
+suspend fun aiText(request: suspend () -> String): String? =
+    try {
+        request()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
-}
 
-/** Ответ нейросети или null, если ключа нет, нет сети или запрос не удался: тогда блок на экране не показывается. */
-suspend fun aiText(request: suspend () -> String): String? = try {
-    request()
-} catch (e: CancellationException) {
-    throw e
-} catch (e: Exception) {
-    null
+fun HealthRepository.insight(
+    scope: CoroutineScope,
+    key: String,
+    request: suspend () -> String,
+): StateFlow<String?> = flow {
+    emit(cachedInsight(key) ?: aiText(request)?.also { cacheInsight(key, it) })
 }
-
-/** Расшифровка данных нейросетью: появляется сама при открытии экрана, свежий ответ (не старше 3 часов) берётся из кэша. */
-fun HealthRepository.insight(scope: CoroutineScope, key: String, request: suspend () -> String): StateFlow<String?> =
-    flow { emit(cachedInsight(key) ?: aiText(request)?.also { cacheInsight(key, it) }) }.stateIn(scope, SharingStarted.Eagerly, null)
+    .stateIn(scope, SharingStarted.Eagerly, null)

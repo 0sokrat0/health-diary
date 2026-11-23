@@ -5,20 +5,20 @@ import org.junit.Test
 
 class ScoreTest {
     @Test
-    fun `perfect day scores one hundred and an empty day zero`() {
+    fun perfectDayScoresOneHundredAndAnEmptyDayZero() {
         assertEquals(100, healthScore(Day("2026-11-23", 2000, 8f, 5, 9000, 0)))
         assertEquals(0, healthScore(Day("2026-11-23")))
     }
 
     @Test
-    fun `too much coffee takes at most ten points`() {
+    fun tooMuchCoffeeTakesAtMostTenPoints() {
         val base = Day("2026-11-23", 2000, 7f, 5, 8000)
         assertEquals(100, healthScore(base))
         assertEquals(90, healthScore(base.copy(coffee = 10)))
     }
 
     @Test
-    fun `bmi and category follow who scale`() {
+    fun bmiAndCategoryFollowWhoScale() {
         assertEquals(22.5f, bmi(72.9f, 180), 0.05f)
         assertEquals("норма", bmiCategory(22.5f))
         assertEquals("нет данных", bmiCategory(bmi(0f, 180)))
@@ -27,8 +27,11 @@ class ScoreTest {
     }
 
     @Test
-    fun `symptom tags round trip`() {
-        assertEquals(listOf("Голова", "Спина"), Day("2026-11-23", symptoms = "Голова,Спина").symptomList())
+    fun symptomTagsRoundTrip() {
+        assertEquals(
+            listOf("Голова", "Спина"),
+            Day("2026-11-23", symptoms = "Голова,Спина").symptomList(),
+        )
         assertEquals(emptyList<String>(), Day("2026-11-23").symptomList())
     }
 }

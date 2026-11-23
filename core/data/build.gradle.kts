@@ -11,8 +11,6 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-// Ключ OpenRouter берётся из local.properties (openrouter.key=...) или переменной OPENROUTER_API_KEY и кладётся в BuildConfig
-// только зашифрованным AES-GCM. Это защита от случайной утечки (git, поиск строк в APK), а не от целенаправленного взлома.
 val aiKey: String = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }.getProperty("openrouter.key") ?: System.getenv("OPENROUTER_API_KEY") ?: ""

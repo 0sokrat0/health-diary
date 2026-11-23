@@ -18,7 +18,6 @@ android {
 
     buildTypes {
         release {
-            // Для учебного проекта release подписывается отладочным ключом, чтобы его можно было ставить на телефон
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

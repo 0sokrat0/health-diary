@@ -11,7 +11,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** Кнопки уведомлений: добавляют воду или ставят настроение, не открывая приложение. */
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val type = intent.getStringExtra(TYPE)
@@ -28,9 +27,15 @@ class ActionReceiver : BroadcastReceiver() {
                     MED -> repository.setTaken(value.toLong(), true)
                 }
                 Notifier.cancel(context, kind, if (type == MED) value else 0)
-                val crossedGoal = type == WATER && before < WATER_GOAL_ML && before + value >= WATER_GOAL_ML
+                val crossedGoal =
+                    type == WATER && before < WATER_GOAL_ML && before + value >= WATER_GOAL_ML
                 if (crossedGoal) {
-                    Notifier.show(context, NotificationKind.GOAL, "Вы выпили ${before + value} мл: дневная норма $WATER_GOAL_ML мл выполнена.")
+                    Notifier.show(
+                        context,
+                        NotificationKind.GOAL,
+                        "Вы выпили ${before + value} мл: " +
+                            "дневная норма $WATER_GOAL_ML мл выполнена.",
+                    )
                 }
             } finally {
                 pending.finish()

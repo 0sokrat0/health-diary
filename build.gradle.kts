@@ -10,7 +10,6 @@ plugins {
     id("com.google.devtools.ksp") version "2.0.21-1.0.28" apply false
 }
 
-// Общие настройки всех библиотечных модулей: SDK и Java 17 задаются один раз
 subprojects {
     pluginManager.withPlugin("com.android.library") {
         extensions.configure<LibraryExtension> {

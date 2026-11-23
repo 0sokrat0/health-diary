@@ -17,27 +17,36 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/** Подписи самочувствия; индекс совпадает с оценкой, 0 значит «не отмечено». */
 val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
 
-/** Пять настроений в ряд: выбор одним касанием. */
 @Composable
-fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-    (1..5).forEach { level ->
-        Box(
-            Modifier.size(52.dp).clip(CircleShape).selectable(mood == level, role = Role.RadioButton, onClick = { onSelect(level) })
-                .semantics { contentDescription = "Самочувствие $level из 5, ${MOOD_NAMES[level]}" },
-            contentAlignment = Alignment.Center,
-        ) { MoodFace(level, mood == level) }
+fun MoodPicker(mood: Int, onSelect: (Int) -> Unit) =
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        (1..5).forEach { level ->
+            Box(
+                Modifier.size(52.dp)
+                    .clip(CircleShape)
+                    .selectable(
+                        mood == level,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(level) },
+                    )
+                    .semantics {
+                        contentDescription = "Самочувствие $level из 5, ${MOOD_NAMES[level]}"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                MoodFace(level, mood == level)
+            }
+        }
     }
-}
 
-/** Ползунок сна от 0 до 12 часов с шагом полчаса. */
 @Composable
-fun SleepSlider(hours: Float, onChange: (Float) -> Unit) = Slider(
-    value = hours,
-    onValueChange = onChange,
-    valueRange = 0f..12f,
-    steps = 23,
-    modifier = Modifier.semantics { contentDescription = "Сон, часов" },
-)
+fun SleepSlider(hours: Float, onChange: (Float) -> Unit) =
+    Slider(
+        value = hours,
+        onValueChange = onChange,
+        valueRange = 0f..12f,
+        steps = 23,
+        modifier = Modifier.semantics { contentDescription = "Сон, часов" },
+    )
