@@ -97,7 +97,10 @@ private val CONFETTI_PARTIES =
 private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
-fun TodayScreen(modifier: Modifier = Modifier, model: TodayViewModel = viewModel()) {
+fun TodayScreen(
+    modifier: Modifier = Modifier,
+    model: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
+) {
     val day by model.today.collectAsState()
     val lastWaterMl by model.lastWaterMl.collectAsState()
     val scoreDelta by model.scoreDelta.collectAsState()

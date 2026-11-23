@@ -1,10 +1,9 @@
 package com.example.healthdiary.controller.notifications
 
-import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.example.healthdiary.app.AppGraph
+import com.example.healthdiary.app.graph
 import com.example.healthdiary.entity.NotificationKind
 import com.example.healthdiary.entity.WATER_GOAL_ML
 import kotlinx.coroutines.CoroutineScope
@@ -16,15 +15,15 @@ class ActionReceiver : BroadcastReceiver() {
         val type = intent.getStringExtra(TYPE)
         val value = intent.getIntExtra(VALUE, 0)
         val kind = NotificationKind.valueOf(intent.getStringExtra(KIND) ?: return)
-        val graph = AppGraph.get(context.applicationContext as Application)
+        val graph = context.graph
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                val before = graph.repository.today().waterMl
+                val before = graph.diary.today().waterMl
                 when (type) {
-                    WATER -> graph.changeToday { it.copy(waterMl = it.waterMl + value) }
-                    MOOD -> graph.changeToday { it.copy(mood = value) }
-                    MED -> graph.setMedicineTaken(value.toLong(), true)
+                    WATER -> graph.diary.changeToday { it.copy(waterMl = it.waterMl + value) }
+                    MOOD -> graph.diary.changeToday { it.copy(mood = value) }
+                    MED -> graph.medicines.setTaken(value.toLong(), true)
                 }
                 Notifier.cancel(context, kind, if (type == MED) value else 0)
                 val crossedGoal =

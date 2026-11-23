@@ -1,11 +1,13 @@
 package com.example.healthdiary.controller.chat
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.healthdiary.app.AppGraph
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.healthdiary.app.graph
 import com.example.healthdiary.entity.ChatMessage
-import com.example.healthdiary.usecase.aiText
+import com.example.healthdiary.usecase.CoachUseCase
+import com.example.healthdiary.usecase.DiaryUseCase
 import com.example.healthdiary.usecase.chatSuggestions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,13 +22,12 @@ private const val HISTORY_LIMIT = 12
 private const val SUGGESTION_DAYS = 7
 private const val ERROR_TEXT = "Не получилось связаться с ИИ. Проверьте интернет и повторите."
 
-class ChatViewModel(app: Application) : AndroidViewModel(app) {
-    private val graph = AppGraph.get(app)
+class ChatViewModel(private val coach: CoachUseCase, diary: DiaryUseCase) : ViewModel() {
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
     private val _thinking = MutableStateFlow(false)
 
     val suggestions =
-        graph
+        diary
             .observeHistory()
             .map { chatSuggestions(it.take(SUGGESTION_DAYS).reversed()) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -40,7 +41,7 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _thinking.value = true
             val history = _messages.value.filterNot { it.isError }.takeLast(HISTORY_LIMIT)
-            val answer = aiText { graph.sendChatMessage(history) }
+            val answer = coach.chat(history)
             _messages.update { it + (answer?.let(::reply) ?: errorReply()) }
             _thinking.value = false
         }
@@ -49,4 +50,13 @@ class ChatViewModel(app: Application) : AndroidViewModel(app) {
     private fun reply(text: String) = ChatMessage(text, fromUser = false)
 
     private fun errorReply() = ChatMessage(ERROR_TEXT, fromUser = false, isError = true)
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val graph = graph()
+                ChatViewModel(graph.coach, graph.diary)
+            }
+        }
+    }
 }

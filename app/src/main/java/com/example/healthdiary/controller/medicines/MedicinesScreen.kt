@@ -40,7 +40,10 @@ import com.example.healthdiary.controller.common.AdaptiveGrid
 import com.example.healthdiary.controller.common.fullWidthItem
 
 @Composable
-fun MedicinesScreen(modifier: Modifier = Modifier, model: MedicinesViewModel = viewModel()) {
+fun MedicinesScreen(
+    modifier: Modifier = Modifier,
+    model: MedicinesViewModel = viewModel(factory = MedicinesViewModel.Factory),
+) {
     val rows by model.rows.collectAsState()
     var adding by remember { mutableStateOf(false) }
     AdaptiveGrid(modifier, spacing = 12.dp) {

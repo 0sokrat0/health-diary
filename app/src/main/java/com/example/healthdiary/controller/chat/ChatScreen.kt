@@ -49,7 +49,10 @@ private val BUBBLE_CORNER = 20.dp
 private val BUBBLE_TAIL_CORNER = 4.dp
 
 @Composable
-fun ChatScreen(modifier: Modifier = Modifier, model: ChatViewModel = viewModel()) {
+fun ChatScreen(
+    modifier: Modifier = Modifier,
+    model: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
+) {
     val messages by model.messages.collectAsState()
     val thinking by model.thinking.collectAsState()
     val suggestions by model.suggestions.collectAsState()

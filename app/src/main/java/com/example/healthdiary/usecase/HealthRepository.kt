@@ -5,7 +5,7 @@ import com.example.healthdiary.entity.Intake
 import com.example.healthdiary.entity.Medicine
 import com.example.healthdiary.entity.todayDate
 import com.example.healthdiary.entity.todayOrEmpty
-import com.example.healthdiary.entity.yesterdayDate
+import com.example.healthdiary.entity.yesterdayOrNull
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,7 +55,7 @@ interface HealthRepository {
 
     suspend fun today(): Day = days.first().todayOrEmpty()
 
-    suspend fun yesterday(): Day? = days.first().firstOrNull { it.date == yesterdayDate() }
+    suspend fun yesterday(): Day? = days.first().yesterdayOrNull()
 
     suspend fun week(): List<Day> = days.first().reversed()
 

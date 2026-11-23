@@ -1,28 +1,27 @@
 package com.example.healthdiary.controller.notifications
 
-import android.app.Application
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.example.healthdiary.app.AppGraph
+import com.example.healthdiary.app.graph
 import com.example.healthdiary.entity.NotificationKind
-import com.example.healthdiary.usecase.HealthRepository
+import com.example.healthdiary.usecase.MedicineUseCase
 
 class NotificationWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val kind = NotificationKind.valueOf(inputData.getString(KIND) ?: return Result.failure())
-        val graph = AppGraph.get(applicationContext as Application)
-        graph.collectHealthData()
-        if (kind == NotificationKind.MEDICINE) return remindMedicine(graph.repository)
+        val graph = applicationContext.graph
+        graph.diary.collectHealth()
+        if (kind == NotificationKind.MEDICINE) return remindMedicine(graph.medicines)
         textFor(kind, graph)?.let { Notifier.show(applicationContext, kind, it) }
         return Result.success()
     }
 
-    private suspend fun remindMedicine(repository: HealthRepository): Result {
+    private suspend fun remindMedicine(medicines: MedicineUseCase): Result {
         val id = inputData.getLong(MEDICINE_ID, -1)
         val name = inputData.getString(MEDICINE_NAME) ?: return Result.failure()
-        if (!repository.isTakenToday(id)) {
+        if (!medicines.isTakenToday(id)) {
             Notifier.show(applicationContext, NotificationKind.MEDICINE, name, id.toInt())
         }
         return Result.success()

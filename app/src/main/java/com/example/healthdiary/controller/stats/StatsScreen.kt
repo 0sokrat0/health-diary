@@ -40,7 +40,10 @@ private const val STEPS_CHART_MAX = 12_000f
 private const val COFFEE_CHART_MAX = 6f
 
 @Composable
-fun StatsScreen(modifier: Modifier = Modifier, model: StatsViewModel = viewModel()) {
+fun StatsScreen(
+    modifier: Modifier = Modifier,
+    model: StatsViewModel = viewModel(factory = StatsViewModel.Factory),
+) {
     val week by model.week.collectAsState()
     val weekInsight by model.insight.collectAsState()
     val correlations by model.correlations.collectAsState()

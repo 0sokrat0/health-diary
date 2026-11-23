@@ -29,3 +29,5 @@ data class Medicine(
 data class Intake(val medicineId: Long, val date: String)
 
 fun List<Day>.todayOrEmpty(): Day = firstOrNull { it.date == todayDate() } ?: Day(todayDate())
+
+fun List<Day>.yesterdayOrNull(): Day? = firstOrNull { it.date == yesterdayDate() }

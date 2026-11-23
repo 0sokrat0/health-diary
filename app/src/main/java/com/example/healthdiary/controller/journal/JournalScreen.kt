@@ -68,7 +68,10 @@ private fun prettyDate(date: String) =
         .replaceFirstChar { it.uppercase() }
 
 @Composable
-fun JournalScreen(modifier: Modifier = Modifier, model: JournalViewModel = viewModel()) {
+fun JournalScreen(
+    modifier: Modifier = Modifier,
+    model: JournalViewModel = viewModel(factory = JournalViewModel.Factory),
+) {
     val history by model.history.collectAsState()
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<Day?>(null) }
