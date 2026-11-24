@@ -8,6 +8,7 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import healthdiary.data.model.Medicine
 import healthdiary.domain.NotificationKind
+import healthdiary.domain.with
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate

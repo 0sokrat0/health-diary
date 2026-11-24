@@ -3,8 +3,8 @@ package healthdiary.domain.usecase
 import healthdiary.data.AiRepository
 import healthdiary.data.DiaryRepository
 import healthdiary.data.model.Day
+import healthdiary.data.model.WATER_GOAL_ML
 import healthdiary.domain.NotificationKind
-import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.adviceFor
 import healthdiary.domain.bedtimePrompt
 import healthdiary.domain.morningPrompt

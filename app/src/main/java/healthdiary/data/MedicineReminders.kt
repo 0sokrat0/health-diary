@@ -1,4 +1,4 @@
-package healthdiary.domain
+package healthdiary.data
 
 import healthdiary.data.model.Medicine
 

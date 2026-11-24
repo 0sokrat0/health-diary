@@ -1,6 +1,8 @@
 package healthdiary.domain
 
 import healthdiary.data.model.Day
+import healthdiary.data.model.bmi
+import healthdiary.data.model.bmiCategory
 
 internal fun Day.describe() = buildString {
     append(

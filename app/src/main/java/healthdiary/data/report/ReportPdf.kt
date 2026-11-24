@@ -7,13 +7,13 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import healthdiary.data.model.Day
 import healthdiary.data.model.Intake
+import healthdiary.data.model.MOOD_LEVELS
 import healthdiary.data.model.Medicine
-import healthdiary.domain.MOOD_LEVELS
-import healthdiary.domain.SLEEP_GOAL_HOURS
-import healthdiary.domain.STEPS_GOAL
-import healthdiary.domain.WATER_GOAL_ML
-import healthdiary.domain.bmi
-import healthdiary.domain.bmiCategory
+import healthdiary.data.model.SLEEP_GOAL_HOURS
+import healthdiary.data.model.STEPS_GOAL
+import healthdiary.data.model.WATER_GOAL_ML
+import healthdiary.data.model.bmi
+import healthdiary.data.model.bmiCategory
 import java.io.File
 import java.time.LocalDate
 

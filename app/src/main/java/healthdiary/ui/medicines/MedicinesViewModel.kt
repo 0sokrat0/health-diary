@@ -39,8 +39,8 @@ class MedicinesViewModel(
                 val container = container()
                 MedicinesViewModel(
                     ObserveMedicineRowsUseCase(container.medicines),
-                    AddMedicineUseCase(container.medicines, container.reminders),
-                    DeleteMedicineUseCase(container.medicines, container.reminders),
+                    AddMedicineUseCase(container.medicines),
+                    DeleteMedicineUseCase(container.medicines),
                     SetMedicineTakenUseCase(container.medicines),
                 )
             }

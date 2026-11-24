@@ -9,7 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import healthdiary.domain.WATER_GOAL_ML
+import healthdiary.data.model.WATER_GOAL_ML
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.delay
 import nl.dionsegijn.konfetti.compose.KonfettiView

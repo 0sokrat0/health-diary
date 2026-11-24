@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
-class MedicineRepository(private val dao: MedicineDao) {
+class MedicineRepository(
+    private val dao: MedicineDao,
+    private val reminders: MedicineReminders,
+) {
     val medicines: Flow<List<Medicine>> = dao.all().map { list -> list.map { it.toModel() } }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -22,10 +25,15 @@ class MedicineRepository(private val dao: MedicineDao) {
 
     suspend fun add(name: String, time: String): Medicine {
         val medicine = Medicine(name = name.trim(), time = time)
-        return medicine.copy(id = dao.add(medicine.toEntity()))
+        return medicine.copy(id = dao.add(medicine.toEntity())).also(reminders::schedule)
     }
 
-    suspend fun delete(id: Long) = dao.deleteWithIntakes(id)
+    suspend fun delete(id: Long) {
+        reminders.cancel(id)
+        dao.deleteWithIntakes(id)
+    }
+
+    suspend fun restoreReminders() = all().forEach(reminders::schedule)
 
     suspend fun setTaken(id: Long, taken: Boolean) {
         if (!taken) return dao.unmark(id, todayDate())

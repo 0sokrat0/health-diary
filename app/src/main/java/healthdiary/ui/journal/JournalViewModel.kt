@@ -17,8 +17,8 @@ class JournalViewModel(
 ) : ViewModel() {
     val history = observeHistory().stateInScreen(viewModelScope, emptyList())
 
-    fun save(day: Day) {
-        viewModelScope.launch { saveDay(day) }
+    fun save(original: Day, edited: Day) {
+        viewModelScope.launch { saveDay(original, edited) }
     }
 
     companion object {

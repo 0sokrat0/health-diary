@@ -18,13 +18,12 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.data.model.Day
-import healthdiary.domain.MOOD_LEVELS
-import healthdiary.domain.SLEEP_GOAL_HOURS
-import healthdiary.domain.SLEEP_MAX_HOURS
-import healthdiary.domain.STEPS_GOAL
-import healthdiary.domain.WATER_GOAL_ML
-import healthdiary.domain.healthScore
-import healthdiary.domain.weekReport
+import healthdiary.data.model.MOOD_LEVELS
+import healthdiary.data.model.SLEEP_GOAL_HOURS
+import healthdiary.data.model.SLEEP_MAX_HOURS
+import healthdiary.data.model.STEPS_GOAL
+import healthdiary.data.model.WATER_GOAL_ML
+import healthdiary.domain.week
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.BarChart
 import healthdiary.ui.common.IconTextButton
@@ -56,12 +55,12 @@ private class ChartSpec(
 )
 
 @Composable
-private fun chartSpecs(): List<ChartSpec> {
+private fun chartSpecs(scoreByDate: Map<String, Float>): List<ChartSpec> {
     val metric = LocalMetricColors.current
     val colors = MaterialTheme.colorScheme
     return listOf(
         ChartSpec("Индекс дня", "из 100", colors.primary, SCORE_MAX, GOOD_SCORE) {
-            healthScore(it).toFloat()
+            scoreByDate.getValue(it.date)
         },
         ChartSpec(
             "Вода за неделю",
@@ -107,10 +106,10 @@ fun StatsScreen(
     model: StatsViewModel = viewModel(factory = StatsViewModel.Factory),
 ) {
     val state by model.state.collectAsStateWithLifecycle()
-    val week = state.week
+    val week = state.week.days
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val charts = chartSpecs()
+    val charts = chartSpecs(state.week.scoreByDate)
     val pulseChart =
         ChartSpec("Пульс за неделю", "уд/мин", MaterialTheme.colorScheme.error, PULSE_CHART_MAX) {
             it.pulse.toFloat()
@@ -136,7 +135,7 @@ fun StatsScreen(
         }
         fullWidthItem {
             IconTextButton(Icons.Filled.Share, "Поделиться неделей") {
-                context.startActivity(textChooser(weekReport(week)))
+                context.startActivity(textChooser(state.week.report))
             }
         }
     }

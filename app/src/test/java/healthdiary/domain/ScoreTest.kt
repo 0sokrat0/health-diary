@@ -1,6 +1,9 @@
 package healthdiary.domain
 
 import healthdiary.data.model.Day
+import healthdiary.data.model.bmi
+import healthdiary.data.model.bmiCategory
+import healthdiary.data.model.normalWeightRange
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

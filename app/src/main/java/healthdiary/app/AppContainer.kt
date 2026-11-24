@@ -15,8 +15,6 @@ import healthdiary.data.local.MIGRATION_1_2
 import healthdiary.data.local.MIGRATION_2_3
 import healthdiary.data.local.PreferencesDataSource
 import healthdiary.data.remote.AiRemoteDataSource
-import healthdiary.domain.MedicineReminders
-import healthdiary.ui.notifications.WorkManagerReminders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,10 +36,9 @@ class AppContainer(context: Context) {
             StepCounterDataSource(appContext),
             healthConnect,
         )
-    val medicines = MedicineRepository(database.medicineDao())
+    val medicines = MedicineRepository(database.medicineDao(), WorkManagerReminders(appContext))
     val profile = ProfileRepository(preferences, healthConnect)
     val insights = InsightRepository(preferences)
     val ai = AiRepository(AiRemoteDataSource())
     val reports = ReportRepository(appContext)
-    val reminders: MedicineReminders = WorkManagerReminders(appContext)
 }

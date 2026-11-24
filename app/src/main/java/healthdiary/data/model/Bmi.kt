@@ -1,4 +1,4 @@
-package healthdiary.domain
+package healthdiary.data.model
 
 fun bmi(weightKg: Float, heightCm: Int): Float =
     if (weightKg <= 0f || heightCm <= 0) 0f else weightKg / ((heightCm / 100f) * (heightCm / 100f))

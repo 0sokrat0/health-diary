@@ -4,10 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import healthdiary.app.container
+import healthdiary.data.model.WATER_GOAL_ML
 import healthdiary.domain.NotificationKind
-import healthdiary.domain.WATER_GOAL_ML
-import healthdiary.domain.usecase.AddWaterUseCase
-import healthdiary.domain.usecase.ChangeTodayUseCase
+import healthdiary.domain.TodayEntry
+import healthdiary.domain.usecase.RecordTodayEntryUseCase
 import healthdiary.domain.usecase.SetMedicineTakenUseCase
 import kotlinx.coroutines.launch
 
@@ -29,9 +29,10 @@ class ActionReceiver : BroadcastReceiver() {
         val container = context.container
         val reachedWaterGoal =
             when (type) {
-                ActionType.WATER -> AddWaterUseCase(container.diary)(value)
+                ActionType.WATER ->
+                    RecordTodayEntryUseCase(container.diary)(TodayEntry.Water(value))
                 ActionType.MOOD -> {
-                    ChangeTodayUseCase(container.diary).invoke { it.copy(mood = value) }
+                    RecordTodayEntryUseCase(container.diary)(TodayEntry.Mood(value))
                     null
                 }
                 ActionType.MEDICINE -> {

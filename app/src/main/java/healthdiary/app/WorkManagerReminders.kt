@@ -1,8 +1,9 @@
-package healthdiary.ui.notifications
+package healthdiary.app
 
 import android.content.Context
+import healthdiary.data.MedicineReminders
 import healthdiary.data.model.Medicine
-import healthdiary.domain.MedicineReminders
+import healthdiary.ui.notifications.NotificationScheduler
 
 class WorkManagerReminders(private val context: Context) : MedicineReminders {
     override fun schedule(medicine: Medicine) =

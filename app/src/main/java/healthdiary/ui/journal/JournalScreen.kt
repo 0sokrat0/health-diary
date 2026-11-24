@@ -43,7 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.data.model.Day
-import healthdiary.domain.WATER_GOAL_ML
+import healthdiary.data.model.WATER_GOAL_ML
+import healthdiary.domain.today
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.MoodFace
 import healthdiary.ui.common.MoodPicker
@@ -100,7 +101,7 @@ fun JournalScreen(
         )
     }
     editing?.let { day ->
-        DayEditor(day, onSave = { model.save(it) }, onDismiss = { editing = null })
+        DayEditor(day, onSave = model::save, onDismiss = { editing = null })
     }
 }
 
@@ -172,7 +173,7 @@ private fun DatePickerSheet(onPick: (String) -> Unit, onDismiss: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
+private fun DayEditor(day: Day, onSave: (Day, Day) -> Unit, onDismiss: () -> Unit) {
     var water by remember { mutableStateOf(day.waterMl.toString()) }
     var steps by remember { mutableStateOf(day.steps.toString()) }
     var coffee by remember { mutableStateOf(day.coffee.toString()) }
@@ -205,13 +206,14 @@ private fun DayEditor(day: Day, onSave: (Day) -> Unit, onDismiss: () -> Unit) {
                 Button(
                     onClick = {
                         onSave(
+                            day,
                             day.copy(
                                 waterMl = water.toIntOrNull() ?: 0,
                                 sleepHours = sleep,
                                 mood = mood,
                                 steps = steps.toIntOrNull() ?: 0,
                                 coffee = coffee.toIntOrNull() ?: 0,
-                            )
+                            ),
                         )
                         onDismiss()
                     },

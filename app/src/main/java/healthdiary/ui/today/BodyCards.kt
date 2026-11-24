@@ -33,10 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import healthdiary.data.model.Day
+import healthdiary.data.model.bmi
+import healthdiary.data.model.bmiCategory
+import healthdiary.data.model.normalWeightRange
 import healthdiary.domain.SYMPTOM_TAGS
-import healthdiary.domain.bmi
-import healthdiary.domain.bmiCategory
-import healthdiary.domain.normalWeightRange
 import healthdiary.domain.symptomList
 import healthdiary.ui.common.CollapsibleSection
 import healthdiary.ui.common.Section

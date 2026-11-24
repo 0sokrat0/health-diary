@@ -15,7 +15,7 @@ class HealthDiaryApp : Application() {
         super.onCreate()
         NotificationScheduler.scheduleAll(this)
         container.applicationScope.launch {
-            RestoreRemindersUseCase(container.medicines, container.reminders)()
+            RestoreRemindersUseCase(container.medicines)()
         }
     }
 }

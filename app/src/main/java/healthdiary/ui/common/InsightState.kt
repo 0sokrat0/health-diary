@@ -1,8 +1,5 @@
 package healthdiary.ui.common
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-
 sealed interface InsightState {
     data object Loading : InsightState
 
@@ -11,7 +8,5 @@ sealed interface InsightState {
     data object Failed : InsightState
 }
 
-fun insightFlow(request: suspend () -> Result<String>): Flow<InsightState> = flow {
-    emit(InsightState.Loading)
-    emit(request().fold({ InsightState.Ready(it) }, { InsightState.Failed }))
-}
+suspend fun loadInsight(request: suspend () -> Result<String>): InsightState =
+    request().fold({ InsightState.Ready(it) }, { InsightState.Failed })

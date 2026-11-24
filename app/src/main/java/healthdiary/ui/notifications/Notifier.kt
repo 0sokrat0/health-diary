@@ -15,12 +15,27 @@ private val WATER_PORTIONS_ML = listOf(250, 500)
 private val MOOD_ANSWERS = listOf("Плохо" to 1, "Нормально" to 3, "Отлично" to 5)
 
 object Notifier {
+    private fun channelName(kind: NotificationKind) =
+        when (kind) {
+            NotificationKind.WATER -> "Напоминания о воде"
+            NotificationKind.MOOD -> "Как самочувствие"
+            NotificationKind.BEDTIME -> "Пора спать"
+            NotificationKind.MORNING -> "Итог вчерашнего дня"
+            NotificationKind.WEEKLY -> "Итоги недели"
+            NotificationKind.GOAL -> "Норма воды выполнена"
+            NotificationKind.MEDICINE -> "Лекарства и витамины"
+        }
+
     private fun id(kind: NotificationKind, key: Int = 0) = kind.ordinal + 1 + key * ID_STEP
 
     fun show(context: Context, kind: NotificationKind, text: String, key: Int = 0) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(kind.name, kind.label, NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(
+                kind.name,
+                channelName(kind),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            )
         )
         val open =
             PendingIntent.getActivity(

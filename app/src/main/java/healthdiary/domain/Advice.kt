@@ -1,6 +1,11 @@
 package healthdiary.domain
 
+import healthdiary.data.model.COFFEE_LIMIT
 import healthdiary.data.model.Day
+import healthdiary.data.model.LOW_MOOD
+import healthdiary.data.model.SLEEP_GOAL_HOURS
+import healthdiary.data.model.STEPS_GOAL
+import healthdiary.data.model.WATER_GOAL_ML
 
 fun adviceFor(day: Day): List<String> = buildList {
     if (day.waterMl < WATER_GOAL_ML) {

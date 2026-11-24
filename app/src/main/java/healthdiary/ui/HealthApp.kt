@@ -44,6 +44,7 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
+import healthdiary.domain.with
 import healthdiary.ui.chat.ChatScreen
 import healthdiary.ui.common.BarChart
 import healthdiary.ui.common.LocalBottomInset

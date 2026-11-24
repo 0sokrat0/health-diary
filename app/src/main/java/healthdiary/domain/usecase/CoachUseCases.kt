@@ -6,10 +6,10 @@ import healthdiary.data.InsightRepository
 import healthdiary.data.MedicineRepository
 import healthdiary.data.ProfileRepository
 import healthdiary.data.model.ChatMessage
+import healthdiary.data.model.bmi
 import healthdiary.data.todayDate
 import healthdiary.domain.ChatSnapshot
 import healthdiary.domain.MedicineRow
-import healthdiary.domain.bmi
 import healthdiary.domain.chatContext
 import healthdiary.domain.chatSuggestions
 import healthdiary.domain.correlationPrompt

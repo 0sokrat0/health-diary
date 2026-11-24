@@ -44,10 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.R
 import healthdiary.data.model.Day
-import healthdiary.domain.STEPS_GOAL
-import healthdiary.domain.WATER_GOAL_ML
-import healthdiary.domain.adviceFor
-import healthdiary.domain.healthScore
+import healthdiary.data.model.STEPS_GOAL
+import healthdiary.data.model.WATER_GOAL_ML
+import healthdiary.domain.lastWeightKg
 import healthdiary.domain.scoreVerdict
 import healthdiary.domain.sleepVerdict
 import healthdiary.ui.common.AdaptiveGrid
@@ -90,7 +89,7 @@ fun TodayScreen(
             fullWidthItem {
                 SummaryRow(day) { item -> scope.launch { grid.animateScrollToItem(item.index) } }
             }
-            item { ScoreCard(day, state.progress.scoreDelta) }
+            item { ScoreCard(state.progress.score, state.progress.scoreDelta) }
             item { ChallengeCard(state.progress.challenge, state.progress.streak) }
             item { WaterCard(day.waterMl, state.lastWaterMl, model::addWater, model::undoWater) }
             item { SleepCard(day.sleepHours, model::setSleep) }
@@ -106,7 +105,7 @@ fun TodayScreen(
                 )
             }
             item { SymptomsCard(day, model::toggleSymptom, model::setNote) }
-            item { AdviceCard(day) }
+            item { AdviceCard(state.progress.advice) }
             (state.insight as? InsightState.Ready)?.let { ready ->
                 fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(ready.text)) } }
             }
@@ -116,9 +115,8 @@ fun TodayScreen(
 }
 
 @Composable
-private fun ScoreCard(day: Day, delta: Int?) {
+private fun ScoreCard(score: Int, delta: Int?) {
     Section("Индекс дня") {
-        val score = healthScore(day)
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -346,8 +344,8 @@ private fun MoodCard(mood: Int, onChange: (Int) -> Unit) {
 }
 
 @Composable
-private fun AdviceCard(day: Day) {
+private fun AdviceCard(advice: List<String>) {
     CollapsibleSection("Совет на сегодня") {
-        adviceFor(day).forEach { Text("• $it") }
+        advice.forEach { Text("• $it") }
     }
 }

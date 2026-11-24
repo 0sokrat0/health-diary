@@ -20,8 +20,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import healthdiary.domain.MOOD_LEVELS
-import healthdiary.domain.SLEEP_MAX_HOURS
+import healthdiary.data.model.MOOD_LEVELS
+import healthdiary.data.model.SLEEP_MAX_HOURS
 
 val MOOD_NAMES = listOf("Не отмечено", "Плохо", "Так себе", "Нормально", "Хорошо", "Отлично")
 
