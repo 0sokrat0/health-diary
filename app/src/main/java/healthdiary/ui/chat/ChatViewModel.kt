@@ -9,12 +9,11 @@ import healthdiary.domain.ChatMessage
 import healthdiary.domain.CoachUseCase
 import healthdiary.domain.DiaryUseCase
 import healthdiary.domain.chatSuggestions
+import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -30,7 +29,7 @@ class ChatViewModel(private val coach: CoachUseCase, diary: DiaryUseCase) : View
         diary
             .observeHistory()
             .map { chatSuggestions(it.take(SUGGESTION_DAYS).reversed()) }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .stateInScreen(viewModelScope, emptyList())
     val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
     val thinking: StateFlow<Boolean> = _thinking.asStateFlow()
 

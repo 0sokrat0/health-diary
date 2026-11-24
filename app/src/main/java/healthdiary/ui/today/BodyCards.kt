@@ -21,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,10 +52,14 @@ private const val MAX_NOTE = 300
 private const val NOTE_SAVE_DELAY_MS = 600L
 
 @Composable
-internal fun WeightCard(weightKg: Float, model: TodayViewModel) {
+internal fun WeightCard(
+    weightKg: Float,
+    lastWeight: Float,
+    heightCm: Int,
+    onSetWeight: (Float) -> Unit,
+    onSaveHeight: (Int) -> Unit,
+) {
     Section("Вес и ИМТ") {
-        val lastWeight by model.lastWeightKg.collectAsState()
-        val heightCm by model.heightCm.collectAsState()
         var heightDialog by remember { mutableStateOf(false) }
         val weight = if (weightKg > 0f) weightKg else lastWeight
         val index = bmi(weight, heightCm)
@@ -78,13 +81,13 @@ internal fun WeightCard(weightKg: Float, model: TodayViewModel) {
                 )
             }
             FilledTonalIconButton(
-                onClick = { model.setWeight(base - WEIGHT_STEP_KG) },
+                onClick = { onSetWeight(base - WEIGHT_STEP_KG) },
                 modifier = Modifier.semantics { contentDescription = "Уменьшить вес" },
             ) {
                 Icon(Icons.Filled.Remove, contentDescription = null)
             }
             FilledTonalIconButton(
-                onClick = { model.setWeight(base + WEIGHT_STEP_KG) },
+                onClick = { onSetWeight(base + WEIGHT_STEP_KG) },
                 modifier = Modifier.semantics { contentDescription = "Увеличить вес" },
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null)
@@ -119,7 +122,7 @@ internal fun WeightCard(weightKg: Float, model: TodayViewModel) {
             Text(if (heightCm > 0) "Рост: $heightCm см" else "Указать рост")
         }
         if (heightDialog) {
-            HeightDialog(heightCm, onSave = model::saveHeight, onDismiss = { heightDialog = false })
+            HeightDialog(heightCm, onSave = onSaveHeight, onDismiss = { heightDialog = false })
         }
     }
 }
@@ -155,14 +158,14 @@ private fun HeightDialog(current: Int, onSave: (Int) -> Unit, onDismiss: () -> U
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SymptomsCard(day: Day, model: TodayViewModel) {
+internal fun SymptomsCard(day: Day, onToggle: (String) -> Unit, onNote: (String) -> Unit) {
     CollapsibleSection("Симптомы и заметка") {
         val selected = day.symptomList()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SYMPTOM_TAGS.forEach { tag ->
                 FilterChip(
                     selected = tag in selected,
-                    onClick = { model.toggleSymptom(tag) },
+                    onClick = { onToggle(tag) },
                     label = { Text(tag) },
                 )
             }
@@ -170,7 +173,7 @@ internal fun SymptomsCard(day: Day, model: TodayViewModel) {
         var note by remember(day.date) { mutableStateOf(day.note) }
         LaunchedEffect(note) {
             delay(NOTE_SAVE_DELAY_MS)
-            if (note != day.note) model.setNote(note)
+            if (note != day.note) onNote(note)
         }
         OutlinedTextField(
             note,

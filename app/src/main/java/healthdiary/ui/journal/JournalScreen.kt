@@ -30,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.domain.Day
 import healthdiary.domain.WATER_GOAL_ML
@@ -71,7 +71,7 @@ fun JournalScreen(
     modifier: Modifier = Modifier,
     model: JournalViewModel = viewModel(factory = JournalViewModel.Factory),
 ) {
-    val history by model.history.collectAsState()
+    val history by model.history.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<Day?>(null) }
     var picking by remember { mutableStateOf(false) }

@@ -2,6 +2,7 @@ package healthdiary.data
 
 import android.app.Application
 import androidx.room.Room
+import androidx.room.withTransaction
 import healthdiary.data.device.HealthConnectSync
 import healthdiary.data.device.StepsCollector
 import healthdiary.data.local.AppDatabase
@@ -16,12 +17,14 @@ import healthdiary.domain.Medicine
 import healthdiary.domain.todayDate
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 class HealthRepositoryImpl(private val app: Application) : HealthRepository {
     private val database =
@@ -53,7 +56,10 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
         prefs.heightCm = cm
     }
 
-    override fun shouldAskHealthConnect(): Boolean = !prefs.healthConnectAsked
+    override suspend fun shouldAskHealthConnect(): Boolean =
+        !prefs.healthConnectAsked &&
+            HealthConnectSync.isAvailable(app) &&
+            !HealthConnectSync.hasPermissions(app)
 
     override fun markHealthConnectAsked() {
         prefs.healthConnectAsked = true
@@ -73,7 +79,7 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
     override suspend fun addMedicine(name: String, time: String): Medicine =
         Medicine(medicines.add(Medicine(name = name.trim(), time = time)), name.trim(), time)
 
-    override suspend fun deleteMedicine(id: Long) {
+    override suspend fun deleteMedicine(id: Long) = database.withTransaction {
         medicines.deleteIntakes(id)
         medicines.delete(id)
     }
@@ -124,5 +130,7 @@ class HealthRepositoryImpl(private val app: Application) : HealthRepository {
     override fun cacheInsight(key: String, text: String) = prefs.saveInsight(key, text)
 
     override suspend fun createReport(days: Int): File =
-        ReportPdf.create(app, lastDays(days), allMedicines(), intakes(days), heightCm.value)
+        withContext(Dispatchers.IO) {
+            ReportPdf.create(app, lastDays(days), allMedicines(), intakes(days), heightCm.value)
+        }
 }

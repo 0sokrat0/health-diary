@@ -11,7 +11,7 @@ class ProfileUseCase(private val repo: HealthRepository) {
 
     fun finishOnboarding() = repo.finishOnboarding()
 
-    fun shouldAskHealthConnect(): Boolean = repo.shouldAskHealthConnect()
+    suspend fun shouldAskHealthConnect(): Boolean = repo.shouldAskHealthConnect()
 
     fun markHealthConnectAsked() = repo.markHealthConnectAsked()
 }

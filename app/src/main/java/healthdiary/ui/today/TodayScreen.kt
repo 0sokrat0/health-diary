@@ -27,7 +27,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.R
 import healthdiary.domain.Day
@@ -79,12 +79,14 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
     model: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
 ) {
-    val day by model.today.collectAsState()
-    val lastWaterMl by model.lastWaterMl.collectAsState()
-    val scoreDelta by model.scoreDelta.collectAsState()
-    val insight by model.insight.collectAsState()
-    val challenge by model.challenge.collectAsState()
-    val streak by model.streak.collectAsState()
+    val day by model.today.collectAsStateWithLifecycle()
+    val lastWaterMl by model.lastWaterMl.collectAsStateWithLifecycle()
+    val scoreDelta by model.scoreDelta.collectAsStateWithLifecycle()
+    val insight by model.insight.collectAsStateWithLifecycle()
+    val challenge by model.challenge.collectAsStateWithLifecycle()
+    val streak by model.streak.collectAsStateWithLifecycle()
+    val lastWeightKg by model.lastWeightKg.collectAsStateWithLifecycle()
+    val heightCm by model.heightCm.collectAsStateWithLifecycle()
     val grid = rememberLazyStaggeredGridState()
     val scope = rememberCoroutineScope()
     Box(modifier) {
@@ -95,12 +97,20 @@ fun TodayScreen(
             }
             item { ScoreCard(day, scoreDelta) }
             item { ChallengeCard(challenge, streak) }
-            item { WaterCard(day.waterMl, lastWaterMl, model) }
-            item { SleepCard(day.sleepHours, model) }
-            item { ActivityCard(day, model) }
-            item { MoodCard(day.mood, model) }
-            item { WeightCard(day.weightKg, model) }
-            item { SymptomsCard(day, model) }
+            item { WaterCard(day.waterMl, lastWaterMl, model::addWater, model::undoWater) }
+            item { SleepCard(day.sleepHours, model::setSleep) }
+            item { ActivityCard(day, model::addCoffee) }
+            item { MoodCard(day.mood, model::setMood) }
+            item {
+                WeightCard(
+                    day.weightKg,
+                    lastWeightKg,
+                    heightCm,
+                    model::setWeight,
+                    model::saveHeight,
+                )
+            }
+            item { SymptomsCard(day, model::toggleSymptom, model::setNote) }
             item { AdviceCard(day) }
             insight?.let { text ->
                 fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(text)) } }
@@ -152,7 +162,12 @@ private fun ScoreCard(day: Day, delta: Int?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) {
+private fun WaterCard(
+    water: Int,
+    lastMl: Int,
+    onAdd: (Int) -> Unit,
+    onUndo: () -> Unit,
+) {
     Section("Вода", accent = LocalMetricColors.current.water) {
         val haptic = LocalHapticFeedback.current
         var portion by rememberSaveable { mutableIntStateOf(DEFAULT_WATER_PORTION_ML) }
@@ -192,7 +207,7 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) {
                 FilledTonalButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        model.addWater(portion)
+                        onAdd(portion)
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -213,7 +228,7 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) {
             }
         }
         AnimatedVisibility(lastMl > 0) {
-            TextButton(onClick = model::undoWater) {
+            TextButton(onClick = onUndo) {
                 Icon(
                     Icons.AutoMirrored.Filled.Undo,
                     contentDescription = null,
@@ -226,7 +241,7 @@ private fun WaterCard(water: Int, lastMl: Int, model: TodayViewModel) {
 }
 
 @Composable
-private fun SleepCard(hours: Float, model: TodayViewModel) {
+private fun SleepCard(hours: Float, onChange: (Float) -> Unit) {
     Section("Сон", accent = LocalMetricColors.current.sleep) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -251,12 +266,12 @@ private fun SleepCard(hours: Float, model: TodayViewModel) {
             }
             LottieIcon(R.raw.emoji_sleep, Modifier.size(64.dp))
         }
-        SleepSlider(hours, model::setSleep)
+        SleepSlider(hours, onChange)
     }
 }
 
 @Composable
-private fun ActivityCard(day: Day, model: TodayViewModel) {
+private fun ActivityCard(day: Day, onCoffee: (Int) -> Unit) {
     Section("Движение и кофе", accent = LocalMetricColors.current.steps) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -306,13 +321,13 @@ private fun ActivityCard(day: Day, model: TodayViewModel) {
                 style = MaterialTheme.typography.titleSmall,
             )
             FilledTonalIconButton(
-                onClick = { model.addCoffee(-1) },
+                onClick = { onCoffee(-1) },
                 modifier = Modifier.semantics { contentDescription = "Убрать чашку кофе" },
             ) {
                 Icon(Icons.Filled.Remove, contentDescription = null)
             }
             FilledTonalIconButton(
-                onClick = { model.addCoffee(1) },
+                onClick = { onCoffee(1) },
                 modifier = Modifier.semantics { contentDescription = "Добавить чашку кофе" },
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null)
@@ -322,9 +337,9 @@ private fun ActivityCard(day: Day, model: TodayViewModel) {
 }
 
 @Composable
-private fun MoodCard(mood: Int, model: TodayViewModel) {
+private fun MoodCard(mood: Int, onChange: (Int) -> Unit) {
     Section("Самочувствие") {
-        MoodPicker(mood, model::setMood)
+        MoodPicker(mood, onChange)
         AnimatedContent(
             MOOD_NAMES[mood],
             Modifier.align(Alignment.CenterHorizontally),

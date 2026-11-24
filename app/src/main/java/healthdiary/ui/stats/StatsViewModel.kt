@@ -1,49 +1,39 @@
 package healthdiary.ui.stats
 
-import android.app.Application
-import android.net.Uri
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import healthdiary.app.application
 import healthdiary.app.graph
 import healthdiary.domain.CoachUseCase
 import healthdiary.domain.DiaryUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.SharingStarted
+import healthdiary.ui.common.stateInScreen
+import java.io.File
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.withContext
 
 class StatsViewModel(
-    private val app: Application,
     private val diary: DiaryUseCase,
     private val coach: CoachUseCase,
 ) : ViewModel() {
-    val week = diary.observeWeek().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val week = diary.observeWeek().stateInScreen(viewModelScope, emptyList())
 
     val insight = flow {
         emit(coach.weekInsight())
     }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        .stateInScreen(viewModelScope, null)
 
     val correlations = flow {
         emit(coach.correlationInsight())
     }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        .stateInScreen(viewModelScope, null)
 
-    suspend fun report(): Uri =
-        withContext(Dispatchers.IO) {
-            FileProvider.getUriForFile(app, "${app.packageName}.files", diary.createReport())
-        }
+    suspend fun report(): File = diary.createReport()
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val graph = graph()
-                StatsViewModel(application(), graph.diary, graph.coach)
+                StatsViewModel(graph.diary, graph.coach)
             }
         }
     }

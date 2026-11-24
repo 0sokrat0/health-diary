@@ -15,7 +15,7 @@ interface HealthRepository {
 
     fun saveHeight(cm: Int)
 
-    fun shouldAskHealthConnect(): Boolean
+    suspend fun shouldAskHealthConnect(): Boolean
 
     fun markHealthConnectAsked()
 

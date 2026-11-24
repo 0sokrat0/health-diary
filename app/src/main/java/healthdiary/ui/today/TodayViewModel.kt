@@ -12,11 +12,10 @@ import healthdiary.domain.ProfileUseCase
 import healthdiary.domain.challengeFor
 import healthdiary.domain.todayDate
 import healthdiary.domain.withSymptomToggled
+import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class TodayViewModel(
@@ -26,19 +25,16 @@ class TodayViewModel(
 ) : ViewModel() {
     private val _lastWaterMl = MutableStateFlow(0)
 
-    val today =
-        diary.observeToday().stateIn(viewModelScope, SharingStarted.Eagerly, Day(todayDate()))
+    val today = diary.observeToday().stateInScreen(viewModelScope, Day(todayDate()))
 
     val challenge =
-        diary
-            .observeChallenge()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, challengeFor(Day(todayDate())))
+        diary.observeChallenge().stateInScreen(viewModelScope, challengeFor(Day(todayDate())))
 
-    val streak = diary.observeStreak().stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+    val streak = diary.observeStreak().stateInScreen(viewModelScope, 0)
 
-    val scoreDelta = diary.observeScoreDelta().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val scoreDelta = diary.observeScoreDelta().stateInScreen(viewModelScope, null)
 
-    val lastWeightKg = diary.observeLastWeight().stateIn(viewModelScope, SharingStarted.Eagerly, 0f)
+    val lastWeightKg = diary.observeLastWeight().stateInScreen(viewModelScope, 0f)
 
     val heightCm = profile.heightCm
 
@@ -47,7 +43,7 @@ class TodayViewModel(
     val insight = flow {
         emit(coach.todayInsight())
     }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        .stateInScreen(viewModelScope, null)
 
     fun addWater(ml: Int) {
         _lastWaterMl.value = ml

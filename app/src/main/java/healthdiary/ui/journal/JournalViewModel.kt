@@ -7,13 +7,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import healthdiary.app.graph
 import healthdiary.domain.Day
 import healthdiary.domain.DiaryUseCase
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.launch
 
 class JournalViewModel(private val diary: DiaryUseCase) : ViewModel() {
-    val history =
-        diary.observeHistory().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val history = diary.observeHistory().stateInScreen(viewModelScope, emptyList())
 
     suspend fun dayFor(date: String): Day =
         history.value.firstOrNull { it.date == date } ?: Day(date)

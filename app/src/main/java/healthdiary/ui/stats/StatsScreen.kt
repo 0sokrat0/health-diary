@@ -1,5 +1,6 @@
 package healthdiary.ui.stats
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material.icons.Icons
@@ -8,12 +9,13 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.domain.Day
 import healthdiary.domain.MOOD_LEVELS
@@ -31,6 +33,7 @@ import healthdiary.ui.common.Section
 import healthdiary.ui.common.TrendChart
 import healthdiary.ui.common.fullWidthItem
 import healthdiary.ui.common.markdown
+import java.io.File
 import kotlinx.coroutines.launch
 
 private const val SLEEP_CHART_MAX_HOURS = SLEEP_MAX_HOURS.toFloat()
@@ -102,9 +105,9 @@ fun StatsScreen(
     modifier: Modifier = Modifier,
     model: StatsViewModel = viewModel(factory = StatsViewModel.Factory),
 ) {
-    val week by model.week.collectAsState()
-    val weekInsight by model.insight.collectAsState()
-    val correlations by model.correlations.collectAsState()
+    val week by model.week.collectAsStateWithLifecycle()
+    val weekInsight by model.insight.collectAsStateWithLifecycle()
+    val correlations by model.correlations.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val charts = chartSpecs()
@@ -126,7 +129,9 @@ fun StatsScreen(
         if (week.any { it.pulse > 0 }) item { BarChart(pulseChart, week) }
         fullWidthItem {
             IconTextButton(Icons.Filled.Description, "Отчёт для врача (PDF)") {
-                scope.launch { context.startActivity(pdfChooser(model.report())) }
+                scope.launch {
+                    context.startActivity(pdfChooser(context.reportUri(model.report())))
+                }
             }
         }
         fullWidthItem {
@@ -136,6 +141,9 @@ fun StatsScreen(
         }
     }
 }
+
+private fun Context.reportUri(file: File): Uri =
+    FileProvider.getUriForFile(this, "$packageName.files", file)
 
 private fun pdfChooser(pdf: Uri): Intent {
     val send =

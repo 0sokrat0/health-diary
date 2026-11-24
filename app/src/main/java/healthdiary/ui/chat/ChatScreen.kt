@@ -31,7 +31,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.domain.ChatMessage
 import healthdiary.ui.common.LocalBottomInset
@@ -59,9 +59,9 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     model: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
-    val messages by model.messages.collectAsState()
-    val thinking by model.thinking.collectAsState()
-    val suggestions by model.suggestions.collectAsState()
+    val messages by model.messages.collectAsStateWithLifecycle()
+    val thinking by model.thinking.collectAsStateWithLifecycle()
+    val suggestions by model.suggestions.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val itemCount = messages.size + if (thinking) 1 else 0
 

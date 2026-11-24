@@ -12,9 +12,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import healthdiary.app.application
 import healthdiary.app.graph
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Root() {
-        val onboarded by graph.profile.onboarded.collectAsState()
+        val onboarded by graph.profile.onboarded.collectAsStateWithLifecycle()
         val healthConnect =
             rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
                 lifecycleScope.launch { graph.diary.collectHealth() }
@@ -74,8 +74,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private suspend fun shouldAskHealthConnect(): Boolean =
-        graph.profile.shouldAskHealthConnect() &&
-            HealthConnectSync.isAvailable(this) &&
-            !HealthConnectSync.hasPermissions(this)
+    private suspend fun shouldAskHealthConnect(): Boolean = graph.profile.shouldAskHealthConnect()
 }

@@ -24,7 +24,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.fullWidthItem
@@ -44,7 +44,7 @@ fun MedicinesScreen(
     modifier: Modifier = Modifier,
     model: MedicinesViewModel = viewModel(factory = MedicinesViewModel.Factory),
 ) {
-    val rows by model.rows.collectAsState()
+    val rows by model.rows.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf(false) }
     AdaptiveGrid(modifier, spacing = 12.dp) {
         fullWidthItem {
