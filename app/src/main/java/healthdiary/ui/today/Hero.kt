@@ -29,31 +29,11 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class DayPart(
-    val greeting: String,
-    val banner: Int,
-    val emoji: Int,
-) {
-    NIGHT(
-        "Доброй ночи",
-        R.drawable.banner_night,
-        R.raw.emoji_moon,
-    ),
-    MORNING(
-        "Доброе утро",
-        R.drawable.banner_morning,
-        R.raw.emoji_sunrise,
-    ),
-    DAY(
-        "Добрый день",
-        R.drawable.banner_day,
-        R.raw.emoji_sun,
-    ),
-    EVENING(
-        "Добрый вечер",
-        R.drawable.banner_evening,
-        R.raw.emoji_sunset,
-    ),
+private enum class DayPart(val greeting: String, val banner: Int) {
+    NIGHT("Доброй ночи", R.drawable.banner_night),
+    MORNING("Доброе утро", R.drawable.banner_morning),
+    DAY("Добрый день", R.drawable.banner_day),
+    EVENING("Добрый вечер", R.drawable.banner_evening),
 }
 
 private fun dayPart(hour: Int) =

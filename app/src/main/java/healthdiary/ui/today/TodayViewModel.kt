@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import healthdiary.app.container
+import healthdiary.data.ProfileRepository
 import healthdiary.data.model.Day
 import healthdiary.data.todayDate
 import healthdiary.domain.DayProgress
@@ -12,10 +13,8 @@ import healthdiary.domain.TodayEntry
 import healthdiary.domain.challengeFor
 import healthdiary.domain.usecase.GetTodayInsightUseCase
 import healthdiary.domain.usecase.ObserveDayProgressUseCase
-import healthdiary.domain.usecase.ObserveHeightUseCase
 import healthdiary.domain.usecase.ObserveTodayUseCase
 import healthdiary.domain.usecase.RecordTodayEntryUseCase
-import healthdiary.domain.usecase.SaveHeightUseCase
 import healthdiary.ui.common.InsightState
 import healthdiary.ui.common.loadInsight
 import healthdiary.ui.common.stateInScreen
@@ -35,10 +34,9 @@ data class TodayUiState(
 class TodayViewModel(
     observeToday: ObserveTodayUseCase,
     observeProgress: ObserveDayProgressUseCase,
-    observeHeight: ObserveHeightUseCase,
+    private val profile: ProfileRepository,
     getInsight: GetTodayInsightUseCase,
     private val recordEntry: RecordTodayEntryUseCase,
-    private val saveHeightUseCase: SaveHeightUseCase,
 ) : ViewModel() {
     private val lastWaterMl = MutableStateFlow(0)
     private val insight = MutableStateFlow<InsightState>(InsightState.Loading)
@@ -47,7 +45,7 @@ class TodayViewModel(
         combine(
                 observeToday(),
                 observeProgress(),
-                observeHeight(),
+                profile.heightCm,
                 lastWaterMl,
                 insight,
                 ::TodayUiState,
@@ -79,7 +77,7 @@ class TodayViewModel(
 
     fun setNote(text: String) = record(TodayEntry.Note(text))
 
-    fun saveHeight(cm: Int) = saveHeightUseCase(cm)
+    fun saveHeight(cm: Int) = profile.saveHeight(cm)
 
     fun toggleSymptom(tag: String) = record(TodayEntry.Symptom(tag))
 
@@ -94,7 +92,7 @@ class TodayViewModel(
                 TodayViewModel(
                     ObserveTodayUseCase(container.diary),
                     ObserveDayProgressUseCase(container.diary),
-                    ObserveHeightUseCase(container.profile),
+                    container.profile,
                     GetTodayInsightUseCase(
                         container.diary,
                         container.profile,
@@ -102,7 +100,6 @@ class TodayViewModel(
                         container.ai,
                     ),
                     RecordTodayEntryUseCase(container.diary),
-                    SaveHeightUseCase(container.profile),
                 )
             }
         }

@@ -21,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import healthdiary.R
-import healthdiary.ui.common.LottieIcon
 import healthdiary.ui.common.Mascot
 import healthdiary.ui.common.MascotMood
 import healthdiary.ui.common.MoodFace
@@ -47,7 +45,7 @@ private val ONBOARDING =
             "Высыпайтесь",
             "Отмечайте сон ползунком, приложение оценит его и подскажет, когда лечь пораньше.",
         ) {
-            LottieIcon(R.raw.emoji_sleep, Modifier.size(200.dp))
+            Mascot(mood = MascotMood.SLEEPY, size = 200.dp)
         },
         OnboardingPage(
             "Следите за самочувствием",

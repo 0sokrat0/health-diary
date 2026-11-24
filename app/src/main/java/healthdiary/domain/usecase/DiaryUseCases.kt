@@ -48,10 +48,6 @@ class ObserveWeekSummaryUseCase(private val diary: DiaryRepository) {
         }
 }
 
-class ObserveHistoryUseCase(private val diary: DiaryRepository) {
-    operator fun invoke(): Flow<List<Day>> = diary.history
-}
-
 class ObserveDayProgressUseCase(private val diary: DiaryRepository) {
     operator fun invoke(): Flow<DayProgress> =
         combine(diary.recentDays, diary.history, currentDate()) { week, history, _ ->
@@ -83,10 +79,6 @@ class RecordTodayEntryUseCase(private val diary: DiaryRepository) {
 class SaveDayUseCase(private val diary: DiaryRepository) {
     suspend operator fun invoke(original: Day, edited: Day) =
         diary.changeDay(edited.date) { it.withEdits(original, edited) }
-}
-
-class CollectHealthUseCase(private val diary: DiaryRepository) {
-    suspend operator fun invoke() = diary.collectHealth()
 }
 
 class CreateReportUseCase(

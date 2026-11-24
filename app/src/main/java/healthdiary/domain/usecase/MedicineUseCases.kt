@@ -23,15 +23,3 @@ class AddMedicineUseCase(private val medicines: MedicineRepository) {
 class DeleteMedicineUseCase(private val medicines: MedicineRepository) {
     suspend operator fun invoke(id: Long) = withContext(NonCancellable) { medicines.delete(id) }
 }
-
-class SetMedicineTakenUseCase(private val medicines: MedicineRepository) {
-    suspend operator fun invoke(id: Long, taken: Boolean) = medicines.setTaken(id, taken)
-}
-
-class IsMedicineTakenTodayUseCase(private val medicines: MedicineRepository) {
-    suspend operator fun invoke(id: Long): Boolean = medicines.isTakenToday(id)
-}
-
-class RestoreRemindersUseCase(private val medicines: MedicineRepository) {
-    suspend operator fun invoke() = medicines.restoreReminders()
-}

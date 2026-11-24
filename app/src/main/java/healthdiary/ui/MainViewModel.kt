@@ -5,40 +5,32 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import healthdiary.app.container
+import healthdiary.data.DiaryRepository
+import healthdiary.data.ProfileRepository
 import healthdiary.data.model.ThemeMode
 import healthdiary.domain.usecase.AskHealthConnectOnceUseCase
-import healthdiary.domain.usecase.CollectHealthUseCase
-import healthdiary.domain.usecase.FinishOnboardingUseCase
-import healthdiary.domain.usecase.GetHealthPermissionsUseCase
-import healthdiary.domain.usecase.ObserveOnboardedUseCase
-import healthdiary.domain.usecase.ObserveThemeModeUseCase
-import healthdiary.domain.usecase.SetThemeModeUseCase
 import kotlinx.coroutines.launch
 
 class MainViewModel(
-    observeOnboarded: ObserveOnboardedUseCase,
-    observeThemeMode: ObserveThemeModeUseCase,
-    private val setThemeModeUseCase: SetThemeModeUseCase,
-    getHealthPermissions: GetHealthPermissionsUseCase,
-    private val finishOnboardingUseCase: FinishOnboardingUseCase,
-    private val collectHealth: CollectHealthUseCase,
+    private val profile: ProfileRepository,
+    private val diary: DiaryRepository,
     private val askHealthConnectOnce: AskHealthConnectOnceUseCase,
 ) : ViewModel() {
-    val onboarded = observeOnboarded()
-    val themeMode = observeThemeMode()
-    val healthPermissions = getHealthPermissions()
+    val onboarded = profile.onboarded
+    val themeMode = profile.themeMode
+    val healthPermissions = profile.healthPermissions
 
-    fun finishOnboarding() = finishOnboardingUseCase()
+    fun finishOnboarding() = profile.finishOnboarding()
 
-    fun setThemeMode(mode: ThemeMode) = setThemeModeUseCase(mode)
+    fun setThemeMode(mode: ThemeMode) = profile.setThemeMode(mode)
 
     fun syncHealth() {
-        viewModelScope.launch { collectHealth() }
+        viewModelScope.launch { diary.collectHealth() }
     }
 
     fun syncHealthAndAsk(askHealthConnect: () -> Unit) {
         viewModelScope.launch {
-            collectHealth()
+            diary.collectHealth()
             if (askHealthConnectOnce()) askHealthConnect()
         }
     }
@@ -48,12 +40,8 @@ class MainViewModel(
             initializer {
                 val container = container()
                 MainViewModel(
-                    ObserveOnboardedUseCase(container.profile),
-                    ObserveThemeModeUseCase(container.profile),
-                    SetThemeModeUseCase(container.profile),
-                    GetHealthPermissionsUseCase(container.profile),
-                    FinishOnboardingUseCase(container.profile),
-                    CollectHealthUseCase(container.diary),
+                    container.profile,
+                    container.diary,
                     AskHealthConnectOnceUseCase(container.profile),
                 )
             }

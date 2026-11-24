@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.CreationExtras
-import healthdiary.domain.usecase.RestoreRemindersUseCase
 import healthdiary.ui.notifications.NotificationScheduler
 import kotlinx.coroutines.launch
 
@@ -15,7 +14,7 @@ class HealthDiaryApp : Application() {
         super.onCreate()
         NotificationScheduler.scheduleAll(this)
         container.applicationScope.launch {
-            RestoreRemindersUseCase(container.medicines)()
+            container.medicines.restoreReminders()
         }
     }
 }

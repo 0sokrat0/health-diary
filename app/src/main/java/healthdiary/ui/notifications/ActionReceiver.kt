@@ -8,7 +8,6 @@ import healthdiary.data.model.WATER_GOAL_ML
 import healthdiary.domain.NotificationKind
 import healthdiary.domain.TodayEntry
 import healthdiary.domain.usecase.RecordTodayEntryUseCase
-import healthdiary.domain.usecase.SetMedicineTakenUseCase
 import kotlinx.coroutines.launch
 
 class ActionReceiver : BroadcastReceiver() {
@@ -36,7 +35,7 @@ class ActionReceiver : BroadcastReceiver() {
                     null
                 }
                 ActionType.MEDICINE -> {
-                    SetMedicineTakenUseCase(container.medicines)(value.toLong(), true)
+                    container.medicines.setTaken(value.toLong(), true)
                     null
                 }
             }

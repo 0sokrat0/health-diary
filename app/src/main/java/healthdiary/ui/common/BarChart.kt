@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import healthdiary.R
 import healthdiary.data.model.Day
 import healthdiary.domain.today
 import healthdiary.domain.week
@@ -99,7 +98,7 @@ fun BarChart(
 
 @Composable
 private fun EmptyChart() {
-    LottieIcon(R.raw.emoji_drop, Modifier.size(96.dp))
+    Mascot(mood = MascotMood.THINKING, size = 96.dp)
     Text(
         "Пока нет записей: внесите данные на вкладке «Сегодня».",
         color = MaterialTheme.colorScheme.onSurfaceVariant,

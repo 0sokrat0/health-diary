@@ -56,7 +56,6 @@ dependencies {
     ksp("androidx.room:room-compiler:2.6.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.health.connect:connect-client:1.1.0")
-    implementation("com.airbnb.android:lottie-compose:6.6.2")
     implementation("nl.dionsegijn:konfetti-compose:2.0.5")
     implementation("dev.chrisbanes.haze:haze:1.6.10")
 }

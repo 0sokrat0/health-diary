@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Celebration
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,7 +43,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import healthdiary.R
 import healthdiary.data.model.Day
 import healthdiary.data.model.STEPS_GOAL
 import healthdiary.data.model.ThemeMode
@@ -54,8 +54,9 @@ import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.CollapsibleSection
 import healthdiary.ui.common.InsightState
 import healthdiary.ui.common.LocalMetricColors
-import healthdiary.ui.common.LottieIcon
 import healthdiary.ui.common.MOOD_NAMES
+import healthdiary.ui.common.Mascot
+import healthdiary.ui.common.MascotMood
 import healthdiary.ui.common.MoodPicker
 import healthdiary.ui.common.ProgressRing
 import healthdiary.ui.common.Section
@@ -215,7 +216,12 @@ private fun WaterCard(
         }
         AnimatedVisibility(water >= WATER_GOAL_ML) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LottieIcon(R.raw.emoji_party, Modifier.size(48.dp), iterations = 1)
+                Icon(
+                    Icons.Filled.Celebration,
+                    contentDescription = null,
+                    Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
                 Text(
                     "Норма воды выполнена!",
                     Modifier.padding(start = 8.dp),
@@ -261,7 +267,7 @@ private fun SleepCard(hours: Float, onChange: (Float) -> Unit) {
                 }
                 Text("Норма: 7-9 часов", style = MaterialTheme.typography.bodySmall)
             }
-            LottieIcon(R.raw.emoji_sleep, Modifier.size(64.dp))
+            Mascot(mood = MascotMood.SLEEPY, size = 64.dp)
         }
         SleepSlider(hours, onChange)
     }

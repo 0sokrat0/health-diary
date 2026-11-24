@@ -1,8 +1,6 @@
 package healthdiary.ui.common
 
-import androidx.annotation.RawRes
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.SentimentDissatisfied
+import androidx.compose.material.icons.filled.SentimentNeutral
+import androidx.compose.material.icons.filled.SentimentSatisfied
+import androidx.compose.material.icons.filled.SentimentVeryDissatisfied
+import androidx.compose.material.icons.filled.SentimentVerySatisfied
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -33,12 +36,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.airbnb.lottie.RenderMode
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.rememberLottieComposition
-import healthdiary.R
 
 private val GlassFillDark = Color.White.copy(alpha = 0.08f)
 private val GlassFillLight = Color.White.copy(alpha = 0.6f)
@@ -104,29 +101,24 @@ fun CollapsibleSection(
     }
 }
 
-@Composable
-fun LottieIcon(
-    @RawRes res: Int,
-    modifier: Modifier = Modifier,
-    playing: Boolean = true,
-    iterations: Int = LottieConstants.IterateForever,
-) {
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(res))
-    LottieAnimation(
-        composition,
-        modifier,
-        isPlaying = playing,
-        iterations = iterations,
-        renderMode = RenderMode.HARDWARE,
+private val MOOD_ICONS =
+    listOf(
+        Icons.Filled.SentimentVeryDissatisfied,
+        Icons.Filled.SentimentDissatisfied,
+        Icons.Filled.SentimentNeutral,
+        Icons.Filled.SentimentSatisfied,
+        Icons.Filled.SentimentVerySatisfied,
     )
-}
-
-private val MOOD_RES = listOf(R.raw.mood_1, R.raw.mood_2, R.raw.mood_3, R.raw.mood_4, R.raw.mood_5)
 
 @Composable
 fun MoodFace(level: Int, selected: Boolean, modifier: Modifier = Modifier) {
-    val alpha by animateFloatAsState(if (selected) 1f else 0.7f, label = "face")
-    LottieIcon(MOOD_RES[level - 1], modifier.size(44.dp).alpha(alpha), playing = selected)
+    val colors = MaterialTheme.colorScheme
+    Icon(
+        MOOD_ICONS[level - 1],
+        contentDescription = "Самочувствие $level из 5",
+        modifier.size(44.dp),
+        tint = if (selected) colors.primary else colors.onSurfaceVariant,
+    )
 }
 
 @Composable
