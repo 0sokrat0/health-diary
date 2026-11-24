@@ -2,6 +2,7 @@ package healthdiary.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
@@ -37,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -70,6 +74,8 @@ private enum class Tab(val title: String, val icon: ImageVector) {
 private val WIDE_SCREEN = 600.dp
 private const val GLASS_TINT_ALPHA = 0.72f
 private val GLASS_BLUR = 24.dp
+private val ISLAND_MARGIN = 10.dp
+private val IslandShape = RoundedCornerShape(32.dp)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -106,15 +112,26 @@ fun HealthApp(themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit) {
             bottomBar = {
                 if (!wide) {
                     NavigationBar(
-                        Modifier.hazeChild(hazeState, glass),
+                        Modifier.navigationBarsPadding()
+                            .padding(horizontal = ISLAND_MARGIN, vertical = ISLAND_MARGIN)
+                            .clip(IslandShape)
+                            .hazeChild(hazeState, glass)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, IslandShape),
                         containerColor = Color.Transparent,
+                        windowInsets = WindowInsets(0),
                     ) {
                         Tab.entries.forEach {
                             NavigationBarItem(
                                 selected = tab == it,
                                 onClick = { tab = it },
                                 icon = { Icon(it.icon, contentDescription = null) },
-                                label = { Text(it.title) },
+                                label = {
+                                    Text(
+                                        it.title,
+                                        maxLines = 1,
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
                             )
                         }
                     }
