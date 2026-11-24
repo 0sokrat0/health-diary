@@ -55,5 +55,6 @@ class GetNotificationTextUseCase(
 
     private suspend fun ask(prompt: () -> String): String? = suspendRunCatching {
         ai.ask(prompt())
-    }.getOrNull()
+    }
+        .getOrNull()
 }

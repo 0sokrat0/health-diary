@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,7 +45,7 @@ private const val FULL_CIRCLE = 360f
 
 @Composable
 private fun wavePhase(): State<Float> {
-    if (!animationsEnabled()) return mutableFloatStateOf(0f)
+    if (!animationsEnabled()) return remember { mutableFloatStateOf(0f) }
     return rememberInfiniteTransition(label = "wave")
         .animateFloat(
             0f,

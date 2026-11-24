@@ -35,8 +35,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
@@ -59,7 +60,7 @@ private enum class Tab(val title: String, val icon: ImageVector) {
     Chat("ИИ-коуч", Icons.Filled.AutoAwesome),
 }
 
-private const val WIDE_SCREEN_DP = 600
+private val WIDE_SCREEN = 600.dp
 private const val GLASS_TINT_ALPHA = 0.72f
 private val GLASS_BLUR = 24.dp
 
@@ -67,7 +68,9 @@ private val GLASS_BLUR = 24.dp
 @Composable
 fun HealthApp() {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_DP
+    val windowWidth =
+        with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val wide = windowWidth >= WIDE_SCREEN
     val hazeState = remember { HazeState() }
     val surface = MaterialTheme.colorScheme.surface
     val glass =

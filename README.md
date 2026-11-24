@@ -21,25 +21,25 @@
 
 ## Как устроен код
 
-Один Gradle-модуль `app`, три слоя: ui, domain, data. Зависимости идут в одну сторону: ui и data знают про domain, domain не знает ни про кого. Интерфейсы репозитория лежат в domain, реализация в data.
+Один Gradle-модуль `app`, три слоя по руководству Google «Guide to app architecture»: ui, domain, data. Зависимости идут сверху вниз: ui знает про domain, domain знает про data, data не знает ни про кого.
 
 ```
 app/src/main/java/healthdiary
-  domain/     модели (Day, Medicine, ChatMessage), нормы, индекс дня, ИМТ
-              DiaryUseCase, MedicineUseCase, ProfileUseCase, CoachUseCase
-              интерфейсы HealthRepository и AiAdvisor, советы, челленджи, тексты запросов к ИИ
-  data/       HealthRepositoryImpl
-    local/    Room, SharedPreferences (AppPrefs)
+  ui/         экраны Compose, ViewModel и UiState: today, journal, medicines, stats, chat, common
+    notifications/  расписание на WorkManager, показ уведомлений и кнопки в них
+  domain/     правила: индекс дня, ИМТ, советы, челленджи, тексты запросов к ИИ
+    usecase/  по одному классу на действие, вызываются как функция: AddWaterUseCase()
+  data/       репозитории: Diary, Medicine, Profile, Insight, Ai, Report
+    model/    Day, Medicine, Intake, ChatMessage
+    local/    Room (сущности и мапперы), SharedPreferences
     remote/   клиент OpenRouter через прокси
     device/   шагомер, Health Connect
     report/   PDF-отчёт
-  ui/         экраны Compose и ViewModel: today, journal, medicines, stats, chat, common
-    notifications/  расписание на WorkManager, тексты и кнопки уведомлений
-  app/        HealthDiaryApp (создаёт репозиторий и юзкейсы один раз)
+  app/        HealthDiaryApp и AppContainer (создаёт репозитории один раз)
   MainActivity.kt
 ```
 
-Юзкейс один на область, а не на действие: дневник, лекарства, профиль, ИИ-коуч. `ViewModel` получают юзкейсы через конструктор, фабрики берут их из `HealthDiaryApp`. Запись дня идёт через один метод репозитория под замком, поэтому два быстрых нажатия не затирают друг друга.
+Репозиторий единственный вход в данные, он скрывает источники (Room, настройки, сенсор, сеть). Юзкейс делает одно действие и сам решает, какие репозитории нужны. `ViewModel` отдаёт экрану один неизменяемый `UiState` и получает юзкейсы через конструктор, фабрики берут репозитории из `AppContainer`. Запись дня идёт через один метод репозитория под замком, поэтому два быстрых нажатия не затирают друг друга.
 
 ## Сборка
 

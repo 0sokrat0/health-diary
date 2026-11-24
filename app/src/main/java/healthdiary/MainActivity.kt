@@ -1,6 +1,7 @@
 package healthdiary
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,6 +23,7 @@ import healthdiary.ui.MainViewModel
 import healthdiary.ui.Onboarding
 import healthdiary.ui.common.HealthTheme
 
+@SuppressLint("InlinedApi")
 private val RUNTIME_PERMISSIONS =
     arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION)
 
