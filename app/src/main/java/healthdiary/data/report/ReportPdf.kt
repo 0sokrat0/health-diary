@@ -5,10 +5,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
-import healthdiary.domain.Day
-import healthdiary.domain.Intake
+import healthdiary.data.model.Day
+import healthdiary.data.model.Intake
+import healthdiary.data.model.Medicine
 import healthdiary.domain.MOOD_LEVELS
-import healthdiary.domain.Medicine
 import healthdiary.domain.SLEEP_GOAL_HOURS
 import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML

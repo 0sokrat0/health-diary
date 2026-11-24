@@ -17,17 +17,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import healthdiary.domain.Day
+import healthdiary.data.model.Day
 import healthdiary.domain.MOOD_LEVELS
 import healthdiary.domain.SLEEP_GOAL_HOURS
 import healthdiary.domain.SLEEP_MAX_HOURS
 import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.healthScore
+import healthdiary.domain.week
 import healthdiary.domain.weekReport
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.BarChart
 import healthdiary.ui.common.IconTextButton
+import healthdiary.ui.common.InsightState
 import healthdiary.ui.common.LocalMetricColors
 import healthdiary.ui.common.Section
 import healthdiary.ui.common.TrendChart
@@ -105,9 +107,8 @@ fun StatsScreen(
     modifier: Modifier = Modifier,
     model: StatsViewModel = viewModel(factory = StatsViewModel.Factory),
 ) {
-    val week by model.week.collectAsStateWithLifecycle()
-    val weekInsight by model.insight.collectAsStateWithLifecycle()
-    val correlations by model.correlations.collectAsStateWithLifecycle()
+    val state by model.state.collectAsStateWithLifecycle()
+    val week = state.week
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val charts = chartSpecs()
@@ -116,11 +117,11 @@ fun StatsScreen(
             it.pulse.toFloat()
         }
     AdaptiveGrid(modifier) {
-        weekInsight?.let { text ->
-            fullWidthItem { Section("Разбор недели от ИИ") { Text(markdown(text)) } }
+        (state.weekInsight as? InsightState.Ready)?.let { ready ->
+            fullWidthItem { Section("Разбор недели от ИИ") { Text(markdown(ready.text)) } }
         }
-        correlations?.let { text ->
-            fullWidthItem { Section("Что влияет на самочувствие") { Text(markdown(text)) } }
+        (state.correlations as? InsightState.Ready)?.let { ready ->
+            fullWidthItem { Section("Что влияет на самочувствие") { Text(markdown(ready.text)) } }
         }
         charts.forEach { item { BarChart(it, week) } }
         if (week.any { it.weightKg > 0f }) {

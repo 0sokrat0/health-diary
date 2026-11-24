@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import healthdiary.domain.Day
+import healthdiary.data.model.Day
 import healthdiary.ui.common.LocalMetricColors
 
 private const val CHIP_TINT_ALPHA = 0.14f

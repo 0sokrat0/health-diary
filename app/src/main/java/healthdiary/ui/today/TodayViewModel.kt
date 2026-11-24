@@ -4,55 +4,62 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import healthdiary.app.graph
-import healthdiary.domain.CoachUseCase
-import healthdiary.domain.Day
-import healthdiary.domain.DiaryUseCase
-import healthdiary.domain.ProfileUseCase
+import healthdiary.app.container
+import healthdiary.data.model.Day
+import healthdiary.data.todayDate
+import healthdiary.domain.DayProgress
 import healthdiary.domain.challengeFor
-import healthdiary.domain.todayDate
+import healthdiary.domain.usecase.ChangeTodayUseCase
+import healthdiary.domain.usecase.GetTodayInsightUseCase
+import healthdiary.domain.usecase.ObserveDayProgressUseCase
+import healthdiary.domain.usecase.ObserveHeightUseCase
+import healthdiary.domain.usecase.ObserveTodayUseCase
+import healthdiary.domain.usecase.SaveHeightUseCase
 import healthdiary.domain.withSymptomToggled
+import healthdiary.ui.common.InsightState
+import healthdiary.ui.common.insightFlow
 import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
+data class TodayUiState(
+    val day: Day = Day(todayDate()),
+    val progress: DayProgress = DayProgress(challengeFor(Day(todayDate())), 0, null, 0f),
+    val heightCm: Int = 0,
+    val lastWaterMl: Int = 0,
+    val insight: InsightState = InsightState.Loading,
+)
+
 class TodayViewModel(
-    private val diary: DiaryUseCase,
-    private val profile: ProfileUseCase,
-    private val coach: CoachUseCase,
+    observeToday: ObserveTodayUseCase,
+    observeProgress: ObserveDayProgressUseCase,
+    observeHeight: ObserveHeightUseCase,
+    getInsight: GetTodayInsightUseCase,
+    private val changeToday: ChangeTodayUseCase,
+    private val saveHeightUseCase: SaveHeightUseCase,
 ) : ViewModel() {
-    private val _lastWaterMl = MutableStateFlow(0)
+    private val lastWaterMl = MutableStateFlow(0)
 
-    val today = diary.observeToday().stateInScreen(viewModelScope, Day(todayDate()))
-
-    val challenge =
-        diary.observeChallenge().stateInScreen(viewModelScope, challengeFor(Day(todayDate())))
-
-    val streak = diary.observeStreak().stateInScreen(viewModelScope, 0)
-
-    val scoreDelta = diary.observeScoreDelta().stateInScreen(viewModelScope, null)
-
-    val lastWeightKg = diary.observeLastWeight().stateInScreen(viewModelScope, 0f)
-
-    val heightCm = profile.heightCm
-
-    val lastWaterMl = _lastWaterMl.asStateFlow()
-
-    val insight = flow {
-        emit(coach.todayInsight())
-    }
-        .stateInScreen(viewModelScope, null)
+    val state =
+        combine(
+                observeToday(),
+                observeProgress(),
+                observeHeight(),
+                lastWaterMl,
+                insightFlow { getInsight() },
+                ::TodayUiState,
+            )
+            .stateInScreen(viewModelScope, TodayUiState())
 
     fun addWater(ml: Int) {
-        _lastWaterMl.value = ml
+        lastWaterMl.value = ml
         change { it.copy(waterMl = it.waterMl + ml) }
     }
 
     fun undoWater() {
-        val ml = _lastWaterMl.value
-        _lastWaterMl.value = 0
+        val ml = lastWaterMl.value
+        lastWaterMl.value = 0
         change { it.copy(waterMl = (it.waterMl - ml).coerceAtLeast(0)) }
     }
 
@@ -66,19 +73,31 @@ class TodayViewModel(
 
     fun setNote(text: String) = change { it.copy(note = text) }
 
-    fun saveHeight(cm: Int) = profile.saveHeight(cm)
+    fun saveHeight(cm: Int) = saveHeightUseCase(cm)
 
     fun toggleSymptom(tag: String) = change { it.withSymptomToggled(tag) }
 
     private fun change(update: (Day) -> Day) {
-        viewModelScope.launch { diary.changeToday(update) }
+        viewModelScope.launch { changeToday(update) }
     }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val graph = graph()
-                TodayViewModel(graph.diary, graph.profile, graph.coach)
+                val container = container()
+                TodayViewModel(
+                    ObserveTodayUseCase(container.diary),
+                    ObserveDayProgressUseCase(container.diary),
+                    ObserveHeightUseCase(container.profile),
+                    GetTodayInsightUseCase(
+                        container.diary,
+                        container.profile,
+                        container.insights,
+                        container.ai,
+                    ),
+                    ChangeTodayUseCase(container.diary),
+                    SaveHeightUseCase(container.profile),
+                )
             }
         }
     }

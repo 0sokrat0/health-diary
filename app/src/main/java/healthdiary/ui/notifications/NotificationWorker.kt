@@ -3,25 +3,31 @@ package healthdiary.ui.notifications
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import healthdiary.app.graph
-import healthdiary.domain.MedicineUseCase
+import healthdiary.app.container
 import healthdiary.domain.NotificationKind
+import healthdiary.domain.usecase.CollectHealthUseCase
+import healthdiary.domain.usecase.GetNotificationTextUseCase
+import healthdiary.domain.usecase.IsMedicineTakenTodayUseCase
 
 class NotificationWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val kind = NotificationKind.valueOf(inputData.getString(KIND) ?: return Result.failure())
-        val graph = applicationContext.graph
-        graph.diary.collectHealth()
-        if (kind == NotificationKind.MEDICINE) return remindMedicine(graph.medicines)
-        textFor(kind, graph)?.let { Notifier.show(applicationContext, kind, it) }
+        val container = applicationContext.container
+        CollectHealthUseCase(container.diary)()
+        if (kind == NotificationKind.MEDICINE) {
+            return remindMedicine(IsMedicineTakenTodayUseCase(container.medicines))
+        }
+        GetNotificationTextUseCase(container.diary, container.ai)(kind)?.let {
+            Notifier.show(applicationContext, kind, it)
+        }
         return Result.success()
     }
 
-    private suspend fun remindMedicine(medicines: MedicineUseCase): Result {
+    private suspend fun remindMedicine(isTakenToday: IsMedicineTakenTodayUseCase): Result {
         val id = inputData.getLong(MEDICINE_ID, -1)
         val name = inputData.getString(MEDICINE_NAME) ?: return Result.failure()
-        if (!medicines.isTakenToday(id)) {
+        if (!isTakenToday(id)) {
             Notifier.show(applicationContext, NotificationKind.MEDICINE, name, id.toInt())
         }
         return Result.success()

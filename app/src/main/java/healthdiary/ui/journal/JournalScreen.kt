@@ -35,7 +35,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,8 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import healthdiary.domain.Day
+import healthdiary.data.model.Day
 import healthdiary.domain.WATER_GOAL_ML
+import healthdiary.domain.today
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.MoodFace
 import healthdiary.ui.common.MoodPicker
@@ -56,7 +56,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlinx.coroutines.launch
 
 private const val MAX_COFFEE_DIGITS = 2
 private const val MAX_DIGITS = 5
@@ -72,7 +71,6 @@ fun JournalScreen(
     model: JournalViewModel = viewModel(factory = JournalViewModel.Factory),
 ) {
     val history by model.history.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<Day?>(null) }
     var picking by remember { mutableStateOf(false) }
 
@@ -97,7 +95,7 @@ fun JournalScreen(
         DatePickerSheet(
             onPick = { date ->
                 picking = false
-                scope.launch { editing = model.dayFor(date) }
+                editing = history.firstOrNull { it.date == date } ?: Day(date)
             },
             onDismiss = { picking = false },
         )

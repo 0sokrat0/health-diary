@@ -43,15 +43,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.R
-import healthdiary.domain.Day
+import healthdiary.data.model.Day
 import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.adviceFor
 import healthdiary.domain.healthScore
+import healthdiary.domain.lastWeightKg
 import healthdiary.domain.scoreVerdict
 import healthdiary.domain.sleepVerdict
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.CollapsibleSection
+import healthdiary.ui.common.InsightState
 import healthdiary.ui.common.LocalMetricColors
 import healthdiary.ui.common.LottieIcon
 import healthdiary.ui.common.MOOD_NAMES
@@ -79,14 +81,8 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
     model: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
 ) {
-    val day by model.today.collectAsStateWithLifecycle()
-    val lastWaterMl by model.lastWaterMl.collectAsStateWithLifecycle()
-    val scoreDelta by model.scoreDelta.collectAsStateWithLifecycle()
-    val insight by model.insight.collectAsStateWithLifecycle()
-    val challenge by model.challenge.collectAsStateWithLifecycle()
-    val streak by model.streak.collectAsStateWithLifecycle()
-    val lastWeightKg by model.lastWeightKg.collectAsStateWithLifecycle()
-    val heightCm by model.heightCm.collectAsStateWithLifecycle()
+    val state by model.state.collectAsStateWithLifecycle()
+    val day = state.day
     val grid = rememberLazyStaggeredGridState()
     val scope = rememberCoroutineScope()
     Box(modifier) {
@@ -95,25 +91,25 @@ fun TodayScreen(
             fullWidthItem {
                 SummaryRow(day) { item -> scope.launch { grid.animateScrollToItem(item.index) } }
             }
-            item { ScoreCard(day, scoreDelta) }
-            item { ChallengeCard(challenge, streak) }
-            item { WaterCard(day.waterMl, lastWaterMl, model::addWater, model::undoWater) }
+            item { ScoreCard(day, state.progress.scoreDelta) }
+            item { ChallengeCard(state.progress.challenge, state.progress.streak) }
+            item { WaterCard(day.waterMl, state.lastWaterMl, model::addWater, model::undoWater) }
             item { SleepCard(day.sleepHours, model::setSleep) }
             item { ActivityCard(day, model::addCoffee) }
             item { MoodCard(day.mood, model::setMood) }
             item {
                 WeightCard(
                     day.weightKg,
-                    lastWeightKg,
-                    heightCm,
+                    state.progress.lastWeightKg,
+                    state.heightCm,
                     model::setWeight,
                     model::saveHeight,
                 )
             }
             item { SymptomsCard(day, model::toggleSymptom, model::setNote) }
             item { AdviceCard(day) }
-            insight?.let { text ->
-                fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(text)) } }
+            (state.insight as? InsightState.Ready)?.let { ready ->
+                fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(ready.text)) } }
             }
         }
         WaterCelebration(day.waterMl)

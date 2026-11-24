@@ -1,5 +1,7 @@
 package healthdiary.domain
 
+import healthdiary.data.model.Day
+
 internal fun Day.describe() = buildString {
     append(
         "$date: вода $waterMl мл, сон $sleepHours ч, шаги $steps, кофе $coffee чашек, " +

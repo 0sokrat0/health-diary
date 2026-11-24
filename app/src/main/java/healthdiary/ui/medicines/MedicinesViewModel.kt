@@ -4,30 +4,46 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import healthdiary.app.graph
-import healthdiary.domain.Medicine
-import healthdiary.domain.MedicineUseCase
+import healthdiary.app.container
+import healthdiary.data.model.Medicine
+import healthdiary.domain.usecase.AddMedicineUseCase
+import healthdiary.domain.usecase.DeleteMedicineUseCase
+import healthdiary.domain.usecase.ObserveMedicineRowsUseCase
+import healthdiary.domain.usecase.SetMedicineTakenUseCase
 import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.launch
 
-class MedicinesViewModel(private val medicines: MedicineUseCase) : ViewModel() {
-    val rows = medicines.observeRows().stateInScreen(viewModelScope, emptyList())
+class MedicinesViewModel(
+    observeRows: ObserveMedicineRowsUseCase,
+    private val addMedicine: AddMedicineUseCase,
+    private val deleteMedicine: DeleteMedicineUseCase,
+    private val setMedicineTaken: SetMedicineTakenUseCase,
+) : ViewModel() {
+    val rows = observeRows().stateInScreen(viewModelScope, emptyList())
 
     fun add(name: String, time: String) {
-        viewModelScope.launch { medicines.add(name, time) }
+        viewModelScope.launch { addMedicine(name, time) }
     }
 
     fun delete(medicine: Medicine) {
-        viewModelScope.launch { medicines.delete(medicine.id) }
+        viewModelScope.launch { deleteMedicine(medicine.id) }
     }
 
     fun setTaken(medicine: Medicine, taken: Boolean) {
-        viewModelScope.launch { medicines.setTaken(medicine.id, taken) }
+        viewModelScope.launch { setMedicineTaken(medicine.id, taken) }
     }
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { MedicinesViewModel(graph().medicines) }
+            initializer {
+                val container = container()
+                MedicinesViewModel(
+                    ObserveMedicineRowsUseCase(container.medicines),
+                    AddMedicineUseCase(container.medicines, container.reminders),
+                    DeleteMedicineUseCase(container.medicines, container.reminders),
+                    SetMedicineTakenUseCase(container.medicines),
+                )
+            }
         }
     }
 }

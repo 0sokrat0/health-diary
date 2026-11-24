@@ -11,8 +11,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val SENSOR_TIMEOUT_MS = 3_000L
 
-object StepsCollector {
-    suspend fun read(context: Context): Long? =
+class StepCounterDataSource(private val context: Context) {
+    suspend fun read(): Long? =
         withTimeoutOrNull(SENSOR_TIMEOUT_MS) {
             suspendCancellableCoroutine { continuation ->
                 val manager = context.getSystemService(SensorManager::class.java)

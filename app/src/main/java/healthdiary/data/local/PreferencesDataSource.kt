@@ -4,7 +4,7 @@ import android.content.Context
 
 private const val INSIGHT_TTL_MS = 3 * 60 * 60 * 1000L
 
-class AppPrefs(context: Context) {
+class PreferencesDataSource(context: Context) {
     private val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
 
     var onboarded: Boolean

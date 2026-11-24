@@ -43,7 +43,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import healthdiary.domain.ChatMessage
 import healthdiary.ui.common.LocalBottomInset
 import healthdiary.ui.common.markdown
 import kotlinx.coroutines.delay
@@ -51,6 +50,7 @@ import kotlinx.coroutines.delay
 private val BUBBLE_MAX_WIDTH = 300.dp
 private val BUBBLE_CORNER = 20.dp
 private val BUBBLE_TAIL_CORNER = 4.dp
+private const val ERROR_TEXT = "Не получилось связаться с ИИ. Проверьте интернет и повторите."
 private const val TYPING_STEP = 3
 private const val TYPING_DELAY_MS = 16L
 
@@ -59,9 +59,9 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     model: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
-    val messages by model.messages.collectAsStateWithLifecycle()
-    val thinking by model.thinking.collectAsStateWithLifecycle()
-    val suggestions by model.suggestions.collectAsStateWithLifecycle()
+    val state by model.state.collectAsStateWithLifecycle()
+    val messages = state.items
+    val thinking = state.thinking
     val listState = rememberLazyListState()
     val itemCount = messages.size + if (thinking) 1 else 0
 
@@ -76,9 +76,9 @@ fun ChatScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (messages.isEmpty()) item { Intro(suggestions, onPick = model::send) }
+            if (messages.isEmpty()) item { Intro(state.suggestions, onPick = model::send) }
             items(messages) { Bubble(it, onTyped = model::markTyped) }
-            if (thinking) item { Bubble(ChatMessage("Думаю...", fromUser = false)) }
+            if (thinking) item { Bubble(ChatItem("Думаю...", fromUser = false)) }
         }
         MessageInput(enabled = !thinking, onSend = model::send)
     }
@@ -95,7 +95,8 @@ private fun Intro(suggestions: List<String>, onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun Bubble(message: ChatMessage, onTyped: () -> Unit = {}) {
+private fun Bubble(item: ChatItem, onTyped: () -> Unit = {}) {
+    val message = if (item.isError) item.copy(text = ERROR_TEXT) else item
     val colors = MaterialTheme.colorScheme
     val background =
         when {
@@ -122,7 +123,7 @@ private fun Bubble(message: ChatMessage, onTyped: () -> Unit = {}) {
 }
 
 @Composable
-private fun typedPrefix(message: ChatMessage, onTyped: () -> Unit): String {
+private fun typedPrefix(message: ChatItem, onTyped: () -> Unit): String {
     var length by remember { mutableIntStateOf(if (message.animate) 0 else message.text.length) }
     LaunchedEffect(message.animate) {
         if (!message.animate) return@LaunchedEffect
@@ -135,7 +136,7 @@ private fun typedPrefix(message: ChatMessage, onTyped: () -> Unit): String {
     return message.text.take(length)
 }
 
-private fun alignmentOf(message: ChatMessage) =
+private fun alignmentOf(message: ChatItem) =
     if (message.fromUser) Alignment.CenterEnd else Alignment.CenterStart
 
 @Composable

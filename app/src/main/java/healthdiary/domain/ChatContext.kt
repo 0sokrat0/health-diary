@@ -1,5 +1,6 @@
 package healthdiary.domain
 
+import healthdiary.data.model.Day
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale

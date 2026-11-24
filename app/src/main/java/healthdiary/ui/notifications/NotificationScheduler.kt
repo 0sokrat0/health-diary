@@ -6,7 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import healthdiary.domain.Medicine
+import healthdiary.data.model.Medicine
 import healthdiary.domain.NotificationKind
 import java.time.DayOfWeek
 import java.time.Duration

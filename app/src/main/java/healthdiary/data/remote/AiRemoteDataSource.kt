@@ -1,8 +1,7 @@
 package healthdiary.data.remote
 
 import healthdiary.BuildConfig
-import healthdiary.domain.AiAdvisor
-import healthdiary.domain.ChatMessage
+import healthdiary.data.model.ChatMessage
 import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML
 import java.io.IOException
@@ -51,11 +50,11 @@ internal fun parseError(body: String): String = runCatching {
 }
     .getOrDefault(body.take(200))
 
-class OpenRouterClient : AiAdvisor {
-    override suspend fun ask(prompt: String): String =
+class AiRemoteDataSource {
+    suspend fun ask(prompt: String): String =
         reply(SYSTEM_PROMPT, listOf(ChatMessage(prompt, fromUser = true)))
 
-    override suspend fun chat(context: String, history: List<ChatMessage>): String =
+    suspend fun chat(context: String, history: List<ChatMessage>): String =
         reply("$SYSTEM_PROMPT $CHAT_RULES\n$context", history)
 
     private suspend fun reply(system: String, history: List<ChatMessage>): String =

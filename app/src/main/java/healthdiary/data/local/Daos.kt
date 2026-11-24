@@ -4,43 +4,49 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
-import healthdiary.domain.Day
-import healthdiary.domain.Intake
-import healthdiary.domain.Medicine
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DayDao {
-    @Query("SELECT * FROM day ORDER BY date DESC LIMIT 7") fun lastWeek(): Flow<List<Day>>
+    @Query("SELECT * FROM day ORDER BY date DESC LIMIT 7") fun lastWeek(): Flow<List<DayEntity>>
 
-    @Query("SELECT * FROM day ORDER BY date DESC") fun all(): Flow<List<Day>>
+    @Query("SELECT * FROM day ORDER BY date DESC") fun all(): Flow<List<DayEntity>>
 
-    @Query("SELECT * FROM day WHERE date = :date") suspend fun find(date: String): Day?
+    @Query("SELECT * FROM day WHERE date = :date") suspend fun find(date: String): DayEntity?
 
-    @Upsert suspend fun save(day: Day)
+    @Upsert suspend fun save(day: DayEntity)
 }
 
 @Dao
-interface MedicineDao {
-    @Query("SELECT * FROM medicine ORDER BY time") fun all(): Flow<List<Medicine>>
+abstract class MedicineDao {
+    @Query("SELECT * FROM medicine ORDER BY time") abstract fun all(): Flow<List<MedicineEntity>>
 
-    @Query("SELECT * FROM medicine ORDER BY time") suspend fun allOnce(): List<Medicine>
+    @Query("SELECT * FROM medicine ORDER BY time")
+    abstract suspend fun allOnce(): List<MedicineEntity>
 
-    @Insert suspend fun add(medicine: Medicine): Long
+    @Insert abstract suspend fun add(medicine: MedicineEntity): Long
 
-    @Query("DELETE FROM medicine WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM medicine WHERE id = :id") abstract suspend fun delete(id: Long)
 
-    @Query("DELETE FROM intake WHERE medicineId = :id") suspend fun deleteIntakes(id: Long)
+    @Query("DELETE FROM intake WHERE medicineId = :id") abstract suspend fun deleteIntakes(id: Long)
+
+    @Transaction
+    open suspend fun deleteWithIntakes(id: Long) {
+        deleteIntakes(id)
+        delete(id)
+    }
 
     @Query("SELECT medicineId FROM intake WHERE date = :date")
-    fun takenOn(date: String): Flow<List<Long>>
+    abstract fun takenOn(date: String): Flow<List<Long>>
 
     @Query("SELECT * FROM intake WHERE date >= :from")
-    suspend fun intakesSince(from: String): List<Intake>
+    abstract suspend fun intakesSince(from: String): List<IntakeEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun markTaken(intake: Intake)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun markTaken(intake: IntakeEntity)
 
     @Query("DELETE FROM intake WHERE medicineId = :id AND date = :date")
-    suspend fun unmark(id: Long, date: String)
+    abstract suspend fun unmark(id: Long, date: String)
 }

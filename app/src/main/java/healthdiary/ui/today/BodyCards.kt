@@ -32,7 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import healthdiary.domain.Day
+import healthdiary.data.model.Day
 import healthdiary.domain.SYMPTOM_TAGS
 import healthdiary.domain.bmi
 import healthdiary.domain.bmiCategory

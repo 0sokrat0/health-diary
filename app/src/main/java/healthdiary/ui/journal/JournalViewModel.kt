@@ -4,23 +4,32 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import healthdiary.app.graph
-import healthdiary.domain.Day
-import healthdiary.domain.DiaryUseCase
+import healthdiary.app.container
+import healthdiary.data.model.Day
+import healthdiary.domain.usecase.ObserveHistoryUseCase
+import healthdiary.domain.usecase.SaveDayUseCase
 import healthdiary.ui.common.stateInScreen
 import kotlinx.coroutines.launch
 
-class JournalViewModel(private val diary: DiaryUseCase) : ViewModel() {
-    val history = diary.observeHistory().stateInScreen(viewModelScope, emptyList())
-
-    suspend fun dayFor(date: String): Day =
-        history.value.firstOrNull { it.date == date } ?: Day(date)
+class JournalViewModel(
+    observeHistory: ObserveHistoryUseCase,
+    private val saveDay: SaveDayUseCase,
+) : ViewModel() {
+    val history = observeHistory().stateInScreen(viewModelScope, emptyList())
 
     fun save(day: Day) {
-        viewModelScope.launch { diary.save(day) }
+        viewModelScope.launch { saveDay(day) }
     }
 
     companion object {
-        val Factory = viewModelFactory { initializer { JournalViewModel(graph().diary) } }
+        val Factory = viewModelFactory {
+            initializer {
+                val container = container()
+                JournalViewModel(
+                    ObserveHistoryUseCase(container.diary),
+                    SaveDayUseCase(container.diary),
+                )
+            }
+        }
     }
 }

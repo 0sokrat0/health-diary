@@ -1,11 +1,10 @@
-package healthdiary.domain
+package healthdiary.data.model
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import healthdiary.data.todayDate
+import healthdiary.data.yesterdayDate
 
-@Entity(tableName = "day")
 data class Day(
-    @PrimaryKey val date: String,
+    val date: String,
     val waterMl: Int = 0,
     val sleepHours: Float = 0f,
     val mood: Int = 0,
@@ -18,15 +17,11 @@ data class Day(
     val note: String = "",
 )
 
-@Entity(tableName = "medicine")
-data class Medicine(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
-    val time: String,
-)
+data class Medicine(val id: Long = 0, val name: String, val time: String)
 
-@Entity(tableName = "intake", primaryKeys = ["medicineId", "date"])
 data class Intake(val medicineId: Long, val date: String)
+
+data class ChatMessage(val text: String, val fromUser: Boolean)
 
 fun List<Day>.todayOrEmpty(): Day = firstOrNull { it.date == todayDate() } ?: Day(todayDate())
 

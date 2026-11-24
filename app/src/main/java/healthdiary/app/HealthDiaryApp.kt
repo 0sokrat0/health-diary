@@ -4,27 +4,23 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewmodel.CreationExtras
-import healthdiary.data.HealthRepositoryImpl
-import healthdiary.data.remote.OpenRouterClient
-import healthdiary.domain.CoachUseCase
-import healthdiary.domain.DiaryUseCase
-import healthdiary.domain.MedicineUseCase
-import healthdiary.domain.ProfileUseCase
-import healthdiary.ui.notifications.WorkManagerReminders
+import healthdiary.domain.usecase.RestoreRemindersUseCase
+import healthdiary.ui.notifications.NotificationScheduler
+import kotlinx.coroutines.launch
 
 class HealthDiaryApp : Application() {
-    private val repo by lazy { HealthRepositoryImpl(this) }
-    private val ai = OpenRouterClient()
+    val container by lazy { AppContainer(this) }
 
-    val diary by lazy { DiaryUseCase(repo) }
-    val medicines by lazy { MedicineUseCase(repo, WorkManagerReminders(this)) }
-    val profile by lazy { ProfileUseCase(repo) }
-    val coach by lazy { CoachUseCase(repo, ai) }
+    override fun onCreate() {
+        super.onCreate()
+        NotificationScheduler.scheduleAll(this)
+        container.applicationScope.launch {
+            RestoreRemindersUseCase(container.medicines, container.reminders)()
+        }
+    }
 }
 
-val Context.graph: HealthDiaryApp
-    get() = applicationContext as HealthDiaryApp
+val Context.container: AppContainer
+    get() = (applicationContext as HealthDiaryApp).container
 
-fun CreationExtras.graph(): HealthDiaryApp = this[APPLICATION_KEY] as HealthDiaryApp
-
-fun CreationExtras.application(): Application = this[APPLICATION_KEY] as Application
+fun CreationExtras.container(): AppContainer = (this[APPLICATION_KEY] as HealthDiaryApp).container

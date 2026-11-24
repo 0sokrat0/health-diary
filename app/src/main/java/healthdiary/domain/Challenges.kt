@@ -1,5 +1,6 @@
 package healthdiary.domain
 
+import healthdiary.data.model.Day
 import java.time.LocalDate
 
 const val STREAK_MIN_SCORE = 60

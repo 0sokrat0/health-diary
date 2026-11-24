@@ -1,5 +1,7 @@
 package healthdiary.domain
 
+import healthdiary.data.model.Day
+
 private const val WATER_POINTS = 30
 private const val SLEEP_POINTS = 30
 private const val STEPS_POINTS = 20

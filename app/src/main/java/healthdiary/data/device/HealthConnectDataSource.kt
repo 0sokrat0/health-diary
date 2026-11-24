@@ -2,7 +2,6 @@ package healthdiary.data.device
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
@@ -10,6 +9,7 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import healthdiary.domain.today
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -25,7 +25,7 @@ data class HealthConnectDay(
     val workoutMin: Int,
 )
 
-object HealthConnectSync {
+class HealthConnectDataSource(private val context: Context) {
     val permissions: Set<String> =
         setOf(
             HealthPermission.getReadPermission(StepsRecord::class),
@@ -34,22 +34,19 @@ object HealthConnectSync {
             HealthPermission.getReadPermission(ExerciseSessionRecord::class),
         )
 
-    fun isAvailable(context: Context) =
+    fun isAvailable() =
         HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_AVAILABLE
 
-    fun permissionContract() = PermissionController.createRequestPermissionResultContract()
-
-    suspend fun hasPermissions(context: Context): Boolean =
-        isAvailable(context) &&
+    suspend fun hasPermissions(): Boolean =
+        isAvailable() &&
             HealthConnectClient.getOrCreate(context)
                 .permissionController
                 .getGrantedPermissions()
                 .containsAll(permissions)
 
-    suspend fun read(context: Context): HealthConnectDay? =
+    suspend fun read(): HealthConnectDay? =
         try {
-            if (!hasPermissions(context)) null
-            else readToday(HealthConnectClient.getOrCreate(context))
+            if (!hasPermissions()) null else readToday(HealthConnectClient.getOrCreate(context))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

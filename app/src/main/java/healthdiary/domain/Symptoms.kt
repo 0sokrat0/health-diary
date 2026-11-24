@@ -1,5 +1,7 @@
 package healthdiary.domain
 
+import healthdiary.data.model.Day
+
 val SYMPTOM_TAGS = listOf("Голова", "Усталость", "Спина", "Живот", "Горло", "Насморк", "Давление")
 
 fun Day.symptomList(): List<String> = symptoms.split(',').filter { it.isNotBlank() }

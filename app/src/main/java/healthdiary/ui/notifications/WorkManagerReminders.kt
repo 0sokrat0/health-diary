@@ -1,7 +1,7 @@
 package healthdiary.ui.notifications
 
 import android.content.Context
-import healthdiary.domain.Medicine
+import healthdiary.data.model.Medicine
 import healthdiary.domain.MedicineReminders
 
 class WorkManagerReminders(private val context: Context) : MedicineReminders {

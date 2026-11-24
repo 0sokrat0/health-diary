@@ -3,11 +3,12 @@ package healthdiary.ui.notifications
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import healthdiary.app.graph
+import healthdiary.app.container
 import healthdiary.domain.NotificationKind
 import healthdiary.domain.WATER_GOAL_ML
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import healthdiary.domain.usecase.AddWaterUseCase
+import healthdiary.domain.usecase.ChangeTodayUseCase
+import healthdiary.domain.usecase.SetMedicineTakenUseCase
 import kotlinx.coroutines.launch
 
 class ActionReceiver : BroadcastReceiver() {
@@ -15,7 +16,7 @@ class ActionReceiver : BroadcastReceiver() {
         val type = ActionType.valueOf(intent.getStringExtra(TYPE) ?: return)
         val value = intent.getIntExtra(VALUE, 0)
         val pending = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
+        context.container.applicationScope.launch {
             try {
                 handle(context, type, value)
             } finally {
@@ -25,22 +26,25 @@ class ActionReceiver : BroadcastReceiver() {
     }
 
     private suspend fun handle(context: Context, type: ActionType, value: Int) {
-        val diary = context.graph.diary
-        val before = diary.today().waterMl
-        when (type) {
-            ActionType.WATER -> diary.changeToday { it.copy(waterMl = it.waterMl + value) }
-            ActionType.MOOD -> diary.changeToday { it.copy(mood = value) }
-            ActionType.MEDICINE -> context.graph.medicines.setTaken(value.toLong(), true)
-        }
+        val container = context.container
+        val reachedWaterGoal =
+            when (type) {
+                ActionType.WATER -> AddWaterUseCase(container.diary)(value)
+                ActionType.MOOD -> {
+                    ChangeTodayUseCase(container.diary).invoke { it.copy(mood = value) }
+                    null
+                }
+                ActionType.MEDICINE -> {
+                    SetMedicineTakenUseCase(container.medicines)(value.toLong(), true)
+                    null
+                }
+            }
         Notifier.cancel(context, type.kind, if (type == ActionType.MEDICINE) value else 0)
-        if (type == ActionType.WATER && crossedWaterGoal(before, value)) {
-            val text = "Вы выпили ${before + value} мл: дневная норма $WATER_GOAL_ML мл выполнена."
+        reachedWaterGoal?.let {
+            val text = "Вы выпили $it мл: дневная норма $WATER_GOAL_ML мл выполнена."
             Notifier.show(context, NotificationKind.GOAL, text)
         }
     }
-
-    private fun crossedWaterGoal(before: Int, added: Int) =
-        before < WATER_GOAL_ML && before + added >= WATER_GOAL_ML
 
     companion object {
         const val TYPE = "type"

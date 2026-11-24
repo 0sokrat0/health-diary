@@ -14,65 +14,44 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import healthdiary.app.application
-import healthdiary.app.graph
-import healthdiary.data.device.HealthConnectSync
+import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.ui.HealthApp
+import healthdiary.ui.MainViewModel
 import healthdiary.ui.Onboarding
 import healthdiary.ui.common.HealthTheme
-import healthdiary.ui.notifications.NotificationScheduler
-import kotlinx.coroutines.launch
 
 private val RUNTIME_PERMISSIONS =
     arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.ACTIVITY_RECOGNITION)
 
 class MainActivity : ComponentActivity() {
-    private val graph by lazy { application.graph }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        scheduleReminders()
         setContent { HealthTheme { Root() } }
     }
 
-    private fun scheduleReminders() {
-        NotificationScheduler.scheduleAll(this)
-        lifecycleScope.launch {
-            graph.medicines.list().forEach {
-                NotificationScheduler.scheduleMedicine(this@MainActivity, it)
-            }
-        }
-    }
-
     @Composable
-    private fun Root() {
-        val onboarded by graph.profile.onboarded.collectAsStateWithLifecycle()
+    private fun Root(model: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
+        val onboarded by model.onboarded.collectAsStateWithLifecycle()
         val healthConnect =
-            rememberLauncherForActivityResult(HealthConnectSync.permissionContract()) {
-                lifecycleScope.launch { graph.diary.collectHealth() }
+            rememberLauncherForActivityResult(
+                PermissionController.createRequestPermissionResultContract()
+            ) {
+                model.syncHealth()
             }
         val permissions =
             rememberLauncherForActivityResult(
                 ActivityResultContracts.RequestMultiplePermissions()
             ) {
-                lifecycleScope.launch {
-                    graph.diary.collectHealth()
-                    if (shouldAskHealthConnect()) {
-                        graph.profile.markHealthConnectAsked()
-                        healthConnect.launch(HealthConnectSync.permissions)
-                    }
-                }
+                model.syncHealthAndAsk { healthConnect.launch(model.healthPermissions) }
             }
         LaunchedEffect(onboarded) { if (onboarded) permissions.launch(RUNTIME_PERMISSIONS) }
         Surface(Modifier.fillMaxSize()) {
             Crossfade(onboarded, label = "onboarding") { done ->
-                if (done) HealthApp() else Onboarding(graph.profile::finishOnboarding)
+                if (done) HealthApp() else Onboarding(model::finishOnboarding)
             }
         }
     }
-
-    private suspend fun shouldAskHealthConnect(): Boolean = graph.profile.shouldAskHealthConnect()
 }
