@@ -23,6 +23,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import healthdiary.R
 import healthdiary.ui.common.LottieIcon
+import healthdiary.ui.common.Mascot
+import healthdiary.ui.common.MascotMood
 import healthdiary.ui.common.MoodFace
 import kotlinx.coroutines.launch
 
@@ -35,10 +37,11 @@ private class OnboardingPage(
 private val ONBOARDING =
     listOf(
         OnboardingPage(
-            "Пейте воду",
-            "Одно касание добавляет стакан, кольцо показывает, сколько осталось до вашей нормы.",
+            "Привет, я Люми",
+            "Буду рядом весь день: напомню про воду, отмечу сон и скажу, как идут дела. " +
+                "Одно касание добавляет стакан, кольцо показывает, сколько осталось до нормы.",
         ) {
-            LottieIcon(R.raw.emoji_drop, Modifier.size(200.dp))
+            Mascot(mood = MascotMood.CHEER, size = 200.dp)
         },
         OnboardingPage(
             "Высыпайтесь",

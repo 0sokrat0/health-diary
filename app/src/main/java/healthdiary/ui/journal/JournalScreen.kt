@@ -14,8 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +44,7 @@ import healthdiary.data.model.Day
 import healthdiary.data.model.WATER_GOAL_ML
 import healthdiary.domain.today
 import healthdiary.ui.common.AdaptiveGrid
+import healthdiary.ui.common.GlassCard
 import healthdiary.ui.common.MoodFace
 import healthdiary.ui.common.MoodPicker
 import healthdiary.ui.common.NumberField
@@ -107,11 +106,7 @@ fun JournalScreen(
 
 @Composable
 private fun DayRow(day: Day, onClick: () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
+    GlassCard(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             Modifier.padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

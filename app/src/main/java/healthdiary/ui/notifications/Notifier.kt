@@ -6,10 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import healthdiary.R
 import healthdiary.domain.NotificationKind
 
-private const val APP_TITLE = "Дневник воды и сна"
+private const val ACCENT_COLOR = 0xFF5B3FD9.toInt()
+private const val ASSISTANT_NAME = "Люми"
 private const val ID_STEP = 100
 private val WATER_PORTIONS_ML = listOf(250, 500)
 private val MOOD_ANSWERS = listOf("Плохо" to 1, "Нормально" to 3, "Отлично" to 5)
@@ -24,6 +26,17 @@ object Notifier {
             NotificationKind.WEEKLY -> "Итоги недели"
             NotificationKind.GOAL -> "Норма воды выполнена"
             NotificationKind.MEDICINE -> "Лекарства и витамины"
+        }
+
+    private fun title(kind: NotificationKind) =
+        when (kind) {
+            NotificationKind.WATER -> "Время воды"
+            NotificationKind.MOOD -> "Как самочувствие?"
+            NotificationKind.BEDTIME -> "Пора спать"
+            NotificationKind.MORNING -> "Итог вчерашнего дня"
+            NotificationKind.WEEKLY -> "Итоги недели"
+            NotificationKind.GOAL -> "Норма выполнена!"
+            NotificationKind.MEDICINE -> "Время принять"
         }
 
     private fun id(kind: NotificationKind, key: Int = 0) = kind.ordinal + 1 + key * ID_STEP
@@ -46,14 +59,12 @@ object Notifier {
             )
         val builder =
             Notification.Builder(context, kind.name)
-                .setSmallIcon(R.drawable.ic_water)
-                .setContentTitle(
-                    when (kind) {
-                        NotificationKind.GOAL -> "Норма выполнена!"
-                        NotificationKind.MEDICINE -> "Время принять"
-                        else -> APP_TITLE
-                    }
-                )
+                .setSmallIcon(R.drawable.ic_notification)
+                .setLargeIcon(Icon.createWithResource(context, R.drawable.ic_notification_large))
+                .setColor(ACCENT_COLOR)
+                .setSubText(ASSISTANT_NAME)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentTitle(title(kind))
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open)

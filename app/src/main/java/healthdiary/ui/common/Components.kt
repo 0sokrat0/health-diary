@@ -3,6 +3,7 @@ package healthdiary.ui.common
 import androidx.annotation.RawRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,9 +40,23 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import healthdiary.R
 
+private val GlassFillDark = Color.White.copy(alpha = 0.08f)
+private val GlassFillLight = Color.White.copy(alpha = 0.6f)
+private val GlassEdgeDark = Color.White.copy(alpha = 0.22f)
+private val GlassEdgeLight = Color.White.copy(alpha = 0.9f)
+
+/** Полупрозрачная карточка с светлой кромкой, как стекло на градиентном фоне. */
 @Composable
-private fun sectionColors() =
-    CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val dark = LocalDarkTheme.current
+    Card(
+        modifier,
+        colors =
+            CardDefaults.cardColors(containerColor = if (dark) GlassFillDark else GlassFillLight),
+        border = BorderStroke(1.dp, if (dark) GlassEdgeDark else GlassEdgeLight),
+        content = content,
+    )
+}
 
 @Composable
 fun Section(
@@ -50,7 +65,7 @@ fun Section(
     accent: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(modifier.fillMaxWidth(), colors = sectionColors()) {
+    GlassCard(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = accent)
             content()
@@ -66,7 +81,7 @@ fun CollapsibleSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Card(modifier.fillMaxWidth().animateContentSize(), colors = sectionColors()) {
+    GlassCard(modifier.fillMaxWidth().animateContentSize()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 32.dp).clickable { expanded = !expanded },

@@ -116,10 +116,10 @@ fun StatsScreen(
         }
     AdaptiveGrid(modifier) {
         (state.weekInsight as? InsightState.Ready)?.let { ready ->
-            fullWidthItem { Section("Разбор недели от ИИ") { Text(markdown(ready.text)) } }
+            fullWidthItem { Section("Люми о вашей неделе") { Text(markdown(ready.text)) } }
         }
         (state.correlations as? InsightState.Ready)?.let { ready ->
-            fullWidthItem { Section("Что влияет на самочувствие") { Text(markdown(ready.text)) } }
+            fullWidthItem { Section("Люми ищет связи") { Text(markdown(ready.text)) } }
         }
         charts.forEach { item { BarChart(it, week) } }
         if (week.any { it.weightKg > 0f }) {

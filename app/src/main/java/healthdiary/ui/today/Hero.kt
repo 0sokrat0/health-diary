@@ -22,7 +22,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import healthdiary.R
-import healthdiary.ui.common.LottieIcon
+import healthdiary.ui.common.Mascot
+import healthdiary.ui.common.MascotMood
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -93,9 +94,10 @@ internal fun Hero() {
                 color = Color.White,
             )
         }
-        LottieIcon(
-            part.emoji,
-            Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(72.dp),
+        Mascot(
+            Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
+            mood = if (part == DayPart.NIGHT) MascotMood.SLEEPY else MascotMood.HAPPY,
+            size = 80.dp,
         )
     }
 }

@@ -31,12 +31,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { HealthTheme { Root() } }
+        setContent {
+            val model: MainViewModel = viewModel(factory = MainViewModel.Factory)
+            val themeMode by model.themeMode.collectAsStateWithLifecycle()
+            HealthTheme(themeMode) { Root(model) }
+        }
     }
 
     @Composable
-    private fun Root(model: MainViewModel = viewModel(factory = MainViewModel.Factory)) {
+    private fun Root(model: MainViewModel) {
         val onboarded by model.onboarded.collectAsStateWithLifecycle()
+        val themeMode by model.themeMode.collectAsStateWithLifecycle()
         val healthConnect =
             rememberLauncherForActivityResult(
                 PermissionController.createRequestPermissionResultContract()
@@ -52,7 +57,8 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(onboarded) { if (onboarded) permissions.launch(RUNTIME_PERMISSIONS) }
         Surface(Modifier.fillMaxSize()) {
             Crossfade(onboarded, label = "onboarding") { done ->
-                if (done) HealthApp() else Onboarding(model::finishOnboarding)
+                if (done) HealthApp(themeMode, model::setThemeMode)
+                else Onboarding(model::finishOnboarding)
             }
         }
     }

@@ -1,7 +1,6 @@
 package healthdiary.ui.chat
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,10 +39,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.ui.common.LocalBottomInset
+import healthdiary.ui.common.Mascot
+import healthdiary.ui.common.MascotMood
 import healthdiary.ui.common.markdown
 import kotlinx.coroutines.delay
 
@@ -78,7 +80,7 @@ fun ChatScreen(
         ) {
             if (messages.isEmpty()) item { Intro(state.suggestions, onPick = model::send) }
             items(messages) { Bubble(it, onTyped = model::markTyped) }
-            if (thinking) item { Bubble(ChatItem("Думаю...", fromUser = false)) }
+            if (thinking) item { Bubble(ChatItem("Думаю...", fromUser = false), thinking = true) }
         }
         MessageInput(enabled = !thinking, onSend = model::send)
     }
@@ -87,15 +89,28 @@ fun ChatScreen(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Intro(suggestions: List<String>, onPick: (String) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        suggestions.forEach { question ->
-            AssistChip(onClick = { onPick(question) }, label = { Text(question) })
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Mascot(mood = MascotMood.CHEER, size = 120.dp)
+        Text("Привет, я Люми", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "Спросите про сон, воду или самочувствие, отвечу по вашим записям за неделю.",
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            suggestions.forEach { question ->
+                AssistChip(onClick = { onPick(question) }, label = { Text(question) })
+            }
         }
     }
 }
 
 @Composable
-private fun Bubble(item: ChatItem, onTyped: () -> Unit = {}) {
+private fun Bubble(item: ChatItem, thinking: Boolean = false, onTyped: () -> Unit = {}) {
     val message = if (item.isError) item.copy(text = ERROR_TEXT) else item
     val colors = MaterialTheme.colorScheme
     val background =
@@ -110,7 +125,18 @@ private fun Bubble(item: ChatItem, onTyped: () -> Unit = {}) {
         } else {
             RoundedCornerShape(BUBBLE_CORNER, BUBBLE_CORNER, BUBBLE_CORNER, BUBBLE_TAIL_CORNER)
         }
-    Box(Modifier.fillMaxWidth(), contentAlignment = alignmentOf(message)) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Top,
+    ) {
+        if (!message.fromUser) {
+            Mascot(
+                mood = if (thinking) MascotMood.THINKING else MascotMood.HAPPY,
+                size = 36.dp,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+        }
         Surface(
             color = background,
             shape = shape,
@@ -136,9 +162,6 @@ private fun typedPrefix(message: ChatItem, onTyped: () -> Unit): String {
     return message.text.take(length)
 }
 
-private fun alignmentOf(message: ChatItem) =
-    if (message.fromUser) Alignment.CenterEnd else Alignment.CenterStart
-
 @Composable
 private fun MessageInput(enabled: Boolean, onSend: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
@@ -152,7 +175,7 @@ private fun MessageInput(enabled: Boolean, onSend: (String) -> Unit) {
         Modifier.fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.Top,
     ) {
         OutlinedTextField(
             text,

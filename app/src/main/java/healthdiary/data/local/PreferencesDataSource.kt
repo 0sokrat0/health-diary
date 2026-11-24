@@ -2,6 +2,7 @@ package healthdiary.data.local
 
 import android.content.Context
 import androidx.core.content.edit
+import healthdiary.data.model.ThemeMode
 
 private const val INSIGHT_TTL_MS = 3 * 60 * 60 * 1000L
 
@@ -11,6 +12,10 @@ class PreferencesDataSource(context: Context) {
     var onboarded: Boolean
         get() = prefs.getBoolean("onboarded", false)
         set(value) = prefs.edit { putBoolean("onboarded", value) }
+
+    var themeMode: String
+        get() = prefs.getString("themeMode", null) ?: ThemeMode.SYSTEM.name
+        set(value) = prefs.edit { putString("themeMode", value) }
 
     var heightCm: Int
         get() = prefs.getInt("heightCm", 0)

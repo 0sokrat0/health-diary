@@ -45,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.R
 import healthdiary.data.model.Day
 import healthdiary.data.model.STEPS_GOAL
+import healthdiary.data.model.ThemeMode
 import healthdiary.data.model.WATER_GOAL_ML
 import healthdiary.domain.lastWeightKg
 import healthdiary.domain.scoreVerdict
@@ -66,9 +67,9 @@ import kotlinx.coroutines.launch
 private const val SLEEP_RING_MAX_HOURS = 9f
 
 internal enum class TodayItem(val index: Int) {
-    Water(4),
-    Sleep(5),
-    Activity(6),
+    Water(5),
+    Sleep(6),
+    Activity(7),
 }
 
 private const val DEFAULT_WATER_PORTION_ML = 250
@@ -76,6 +77,8 @@ private val WATER_PORTIONS_ML = listOf(150, 250, 500)
 
 @Composable
 fun TodayScreen(
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit,
     modifier: Modifier = Modifier,
     model: TodayViewModel = viewModel(factory = TodayViewModel.Factory),
 ) {
@@ -85,6 +88,7 @@ fun TodayScreen(
     val scope = rememberCoroutineScope()
     Box(modifier) {
         AdaptiveGrid(Modifier, state = grid) {
+            fullWidthItem { ThemeSwitch(themeMode, onThemeChange) }
             fullWidthItem { Hero() }
             fullWidthItem {
                 SummaryRow(day) { item -> scope.launch { grid.animateScrollToItem(item.index) } }
@@ -107,7 +111,7 @@ fun TodayScreen(
             item { SymptomsCard(day, model::toggleSymptom, model::setNote) }
             item { AdviceCard(state.progress.advice) }
             (state.insight as? InsightState.Ready)?.let { ready ->
-                fullWidthItem { Section("Расшифровка от ИИ") { Text(markdown(ready.text)) } }
+                fullWidthItem { Section("Люми о вашем дне") { Text(markdown(ready.text)) } }
             }
         }
         WaterCelebration(day.waterMl)

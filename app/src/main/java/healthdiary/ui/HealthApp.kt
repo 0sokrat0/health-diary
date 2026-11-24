@@ -1,11 +1,14 @@
 package healthdiary.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
@@ -25,6 +28,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,10 +48,12 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.haze
 import dev.chrisbanes.haze.hazeChild
+import healthdiary.data.model.ThemeMode
 import healthdiary.domain.with
 import healthdiary.ui.chat.ChatScreen
 import healthdiary.ui.common.BarChart
 import healthdiary.ui.common.LocalBottomInset
+import healthdiary.ui.common.backdropBrush
 import healthdiary.ui.journal.JournalScreen
 import healthdiary.ui.medicines.MedicinesScreen
 import healthdiary.ui.stats.StatsScreen
@@ -67,73 +73,86 @@ private val GLASS_BLUR = 24.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HealthApp() {
+fun HealthApp(themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
     val windowWidth =
         with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     val wide = windowWidth >= WIDE_SCREEN
     val hazeState = remember { HazeState() }
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val glass =
         HazeStyle(
             backgroundColor = surface,
             tint = HazeTint(surface.copy(alpha = GLASS_TINT_ALPHA)),
             blurRadius = GLASS_BLUR,
         )
-    Scaffold(
-        topBar = {
-            if (tab == Tab.Today) {
-                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-            } else {
-                TopAppBar(title = { Text(tab.title) })
-            }
-        },
-        bottomBar = {
-            if (!wide) {
-                NavigationBar(
-                    Modifier.hazeChild(hazeState, glass),
-                    containerColor = Color.Transparent,
+    Box(Modifier.fillMaxSize().background(backdropBrush())) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                if (tab == Tab.Today) {
+                    Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                } else {
+                    TopAppBar(
+                        title = { Text(tab.title) },
+                        colors =
+                            TopAppBarDefaults.topAppBarColors(
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent,
+                            ),
+                    )
+                }
+            },
+            bottomBar = {
+                if (!wide) {
+                    NavigationBar(
+                        Modifier.hazeChild(hazeState, glass),
+                        containerColor = Color.Transparent,
+                    ) {
+                        Tab.entries.forEach {
+                            NavigationBarItem(
+                                selected = tab == it,
+                                onClick = { tab = it },
+                                icon = { Icon(it.icon, contentDescription = null) },
+                                label = { Text(it.title) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            val layout = LocalLayoutDirection.current
+            val sides =
+                Modifier.padding(
+                    start = padding.calculateStartPadding(layout),
+                    top = padding.calculateTopPadding(),
+                    end = padding.calculateEndPadding(layout),
+                )
+            Row(sides) {
+                if (wide) {
+                    NavigationRail {
+                        Tab.entries.forEach {
+                            NavigationRailItem(
+                                selected = tab == it,
+                                onClick = { tab = it },
+                                icon = { Icon(it.icon, contentDescription = null) },
+                                label = { Text(it.title) },
+                            )
+                        }
+                    }
+                }
+                CompositionLocalProvider(
+                    LocalBottomInset provides padding.calculateBottomPadding()
                 ) {
-                    Tab.entries.forEach {
-                        NavigationBarItem(
-                            selected = tab == it,
-                            onClick = { tab = it },
-                            icon = { Icon(it.icon, contentDescription = null) },
-                            label = { Text(it.title) },
-                        )
-                    }
-                }
-            }
-        },
-    ) { padding ->
-        val layout = LocalLayoutDirection.current
-        val sides =
-            Modifier.padding(
-                start = padding.calculateStartPadding(layout),
-                top = padding.calculateTopPadding(),
-                end = padding.calculateEndPadding(layout),
-            )
-        Row(sides) {
-            if (wide) {
-                NavigationRail {
-                    Tab.entries.forEach {
-                        NavigationRailItem(
-                            selected = tab == it,
-                            onClick = { tab = it },
-                            icon = { Icon(it.icon, contentDescription = null) },
-                            label = { Text(it.title) },
-                        )
-                    }
-                }
-            }
-            CompositionLocalProvider(LocalBottomInset provides padding.calculateBottomPadding()) {
-                Crossfade(tab, Modifier.weight(1f).haze(hazeState), label = "tab") { current ->
-                    when (current) {
-                        Tab.Today -> TodayScreen()
-                        Tab.Medicines -> MedicinesScreen()
-                        Tab.Journal -> JournalScreen()
-                        Tab.Stats -> StatsScreen()
-                        Tab.Chat -> ChatScreen()
+                    Crossfade(tab, Modifier.weight(1f).haze(hazeState), label = "tab") { current ->
+                        when (current) {
+                            Tab.Today ->
+                                TodayScreen(themeMode = themeMode, onThemeChange = onThemeChange)
+                            Tab.Medicines -> MedicinesScreen()
+                            Tab.Journal -> JournalScreen()
+                            Tab.Stats -> StatsScreen()
+                            Tab.Chat -> ChatScreen()
+                        }
                     }
                 }
             }
