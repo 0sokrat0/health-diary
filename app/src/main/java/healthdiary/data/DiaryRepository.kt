@@ -7,7 +7,6 @@ import healthdiary.data.local.PreferencesDataSource
 import healthdiary.data.local.toEntity
 import healthdiary.data.local.toModel
 import healthdiary.data.model.Day
-import healthdiary.domain.today
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -38,7 +37,7 @@ class DiaryRepository(
         if (sensorSteps == 0L && connect == null) return
         changeDay(todayDate()) {
             it.copy(
-                steps = maxOf(sensorSteps, connect?.steps ?: 0L).toInt(),
+                steps = maxOf(it.steps.toLong(), sensorSteps, connect?.steps ?: 0L).toInt(),
                 sleepHours = connect?.sleepHours?.takeIf { hours -> hours > 0f } ?: it.sleepHours,
                 pulse = connect?.pulse?.takeIf { bpm -> bpm > 0 } ?: it.pulse,
                 workoutMin = connect?.workoutMin ?: it.workoutMin,

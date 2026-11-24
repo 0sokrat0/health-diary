@@ -16,8 +16,6 @@ import healthdiary.domain.dayStreak
 import healthdiary.domain.healthScore
 import healthdiary.domain.lastDays
 import healthdiary.domain.lastWeightKg
-import healthdiary.domain.today
-import healthdiary.domain.week
 import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

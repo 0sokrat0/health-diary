@@ -48,7 +48,6 @@ import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.adviceFor
 import healthdiary.domain.healthScore
-import healthdiary.domain.lastWeightKg
 import healthdiary.domain.scoreVerdict
 import healthdiary.domain.sleepVerdict
 import healthdiary.ui.common.AdaptiveGrid

@@ -44,7 +44,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import healthdiary.data.model.Day
 import healthdiary.domain.WATER_GOAL_ML
-import healthdiary.domain.today
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.MoodFace
 import healthdiary.ui.common.MoodPicker

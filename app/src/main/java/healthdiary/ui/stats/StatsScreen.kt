@@ -24,7 +24,6 @@ import healthdiary.domain.SLEEP_MAX_HOURS
 import healthdiary.domain.STEPS_GOAL
 import healthdiary.domain.WATER_GOAL_ML
 import healthdiary.domain.healthScore
-import healthdiary.domain.week
 import healthdiary.domain.weekReport
 import healthdiary.ui.common.AdaptiveGrid
 import healthdiary.ui.common.BarChart

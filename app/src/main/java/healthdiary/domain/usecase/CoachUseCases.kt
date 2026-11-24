@@ -6,6 +6,7 @@ import healthdiary.data.InsightRepository
 import healthdiary.data.MedicineRepository
 import healthdiary.data.ProfileRepository
 import healthdiary.data.model.ChatMessage
+import healthdiary.data.todayDate
 import healthdiary.domain.ChatSnapshot
 import healthdiary.domain.MedicineRow
 import healthdiary.domain.bmi
@@ -46,7 +47,7 @@ class GetTodayInsightUseCase(
     private val ai: AiRepository,
 ) {
     suspend operator fun invoke(): Result<String> =
-        insights.cachedOrFetch("today") {
+        insights.cachedOrFetch("today_${todayDate()}") {
             val day = diary.today()
             val weight = day.weightKg.takeIf { it > 0f } ?: diary.lastWeightKg()
             ai.ask(todayPrompt(day, bmi(weight, profile.heightCm.value)))
@@ -90,6 +91,7 @@ class SendChatMessageUseCase(
         val heightCm = profile.heightCm.value
         val snapshot =
             ChatSnapshot(
+                today = diary.today(),
                 days = diary.lastDays(CHAT_CONTEXT_DAYS),
                 bmi = bmi(diary.lastWeightKg(), heightCm),
                 heightCm = heightCm,

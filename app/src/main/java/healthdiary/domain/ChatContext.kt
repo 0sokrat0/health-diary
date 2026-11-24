@@ -15,6 +15,7 @@ private enum class Metric(val label: String, val question: String) {
 }
 
 class ChatSnapshot(
+    val today: Day,
     val days: List<Day>,
     val bmi: Float,
     val heightCm: Int,
@@ -24,7 +25,7 @@ class ChatSnapshot(
 
 fun chatContext(snapshot: ChatSnapshot): String {
     if (snapshot.days.isEmpty()) return "Записей пользователя пока нет."
-    val today = snapshot.days.last()
+    val today = snapshot.today
     return listOfNotNull(
             momentSection(snapshot.now),
             "Нормы: вода $WATER_GOAL_ML мл, сон от ${SLEEP_GOAL_HOURS.toInt()} ч, " +

@@ -30,8 +30,8 @@ class DeleteMedicineUseCase(
 ) {
     suspend operator fun invoke(id: Long) =
         withContext(NonCancellable) {
-            medicines.delete(id)
             reminders.cancel(id)
+            medicines.delete(id)
         }
 }
 

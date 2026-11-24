@@ -9,7 +9,6 @@ import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.time.TimeRangeFilter
-import healthdiary.domain.today
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

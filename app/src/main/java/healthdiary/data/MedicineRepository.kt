@@ -28,7 +28,8 @@ class MedicineRepository(private val dao: MedicineDao) {
     suspend fun delete(id: Long) = dao.deleteWithIntakes(id)
 
     suspend fun setTaken(id: Long, taken: Boolean) {
-        if (taken) dao.markTaken(IntakeEntity(id, todayDate())) else dao.unmark(id, todayDate())
+        if (!taken) return dao.unmark(id, todayDate())
+        if (dao.allOnce().any { it.id == id }) dao.markTaken(IntakeEntity(id, todayDate()))
     }
 
     suspend fun isTakenToday(id: Long): Boolean =

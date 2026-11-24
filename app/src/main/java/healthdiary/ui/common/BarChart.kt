@@ -34,8 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import healthdiary.R
 import healthdiary.data.model.Day
-import healthdiary.domain.today
-import healthdiary.domain.week
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
